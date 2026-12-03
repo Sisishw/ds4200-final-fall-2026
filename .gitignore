@@ -1,3 +1,4 @@
 .DS_Store
-# Too large for GitHub (>100 MB); download via README instructions
+
+# Raw inspections CSV is >100 MB (GitHub limit); see README to download
 data/food_establishment_inspections.csv
