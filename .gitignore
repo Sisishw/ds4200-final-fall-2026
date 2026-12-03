@@ -1,0 +1,3 @@
+.DS_Store
+# Too large for GitHub (>100 MB); download via README instructions
+data/food_establishment_inspections.csv
