@@ -6,510 +6,623 @@
 <title>Eat Safe Near Campus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <style>
-/* VOICE work: a newspaper graphics-desk report for student diners and neighborhood business groups
-   IDEA the health inspector's report card, made public and comparable: one record per place, read at a glance
-   PICTURE a live map of every open food business around Northeastern, coloured by its 3-year inspection record
-   COLOUR white paper / near-black ink; red = foodborne-illness risk, orange = critical, blue = clean record, violet = "your area"
-   TYPE Public Sans (the US government's typeface, fitting public-record data) 800 for titles, 400-600 for text
-   LAYOUT finding + 4 figures across the top, then map (left, 60%) and record panel (right); stacks map > panel on phones */
-:root{color-scheme:light dark;
-  --bg:light-dark(#ffffff,#121314);--panel:light-dark(#f6f6f4,#1b1c1e);--ink:light-dark(#141414,#efefef);
-  --ink2:light-dark(#5c5c5c,#a4a4a4);--line:light-dark(#e3e3e0,#2e3033);--axis:light-dark(#bdbdbd,#4a4a4a);
-  --t0:light-dark(#2d7fc1,#4a98d8);--t1:light-dark(#e8742c,#e8742c);--t2:light-dark(#b3202a,#e04546);
-  --s3:var(--t2);--s2:var(--t1);--s1:light-dark(#7d7d7d,#8a8a8a);
-  --area:light-dark(#6a4ce2,#9887ef);--city:light-dark(#767676,#8f8f8f);--focus:light-dark(#1757ac,#84b9f3)}
-:root[data-theme=light]{color-scheme:light}
-:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;
+  --paper:#f4efe4;--card:#fffdf8;--ink:#1d1b16;--ink2:#6b655a;--rule:#d9d1c1;--tan:#cfc5b2;--fade:#d6cdbb;
+  --gA:#2f8a4c;--gB:#e0a21b;--gC:#d13d2c;--hi:#ffe14d;--blue:#2346d6;
+  --mono:"DM Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
-a{color:var(--focus)}
-h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
-h1{font-size:clamp(30px,4.4vw,50px);max-width:20ch}
-h2{font-size:clamp(24px,2.8vw,34px);max-width:28ch}
-h3{font-size:18px;letter-spacing:-.01em}
-p{margin:.6em 0;max-width:68ch}
-.wrap{max-width:1240px;margin:0 auto}
-.band{padding:clamp(28px,4vw,56px) max(4vw,16px)}
-.band+.band{border-top:1px solid var(--line)}
-.dek{font-size:18px;color:var(--ink2);max-width:62ch}
-.small{font-size:14px;color:var(--ink2)}
-nav.top{position:sticky;top:0;z-index:1000;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
-nav.top .wrap{display:flex;gap:4px 18px;align-items:center;padding:10px max(4vw,16px);overflow-x:auto;white-space:nowrap}
-nav.top b,nav.top a{flex:none}
-nav.top b{font-weight:800;margin-right:auto;padding-right:12px}
-nav.top a{color:var(--ink2);text-decoration:none;font-size:15px;padding:6px 0}
-nav.top a:hover{color:var(--ink)}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:18px 28px;margin-top:26px}
-.stat b{display:block;font-size:clamp(30px,3.4vw,42px);font-weight:800;letter-spacing:-.02em;line-height:1.05}
-.stat>span{font-size:14px;color:var(--ink2);display:block;max-width:24ch}
-.stat.red b{color:var(--t2)}
-.ctrls{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:20px 0 14px}
-.ctrls label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--ink2);font-weight:600}
-input[type=search],select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--axis);border-radius:6px;padding:9px 10px;min-height:44px}
-input[type=search]{width:min(320px,80vw)}
-input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
-.seg{display:flex;border:1px solid var(--axis);border-radius:6px;overflow:hidden}
-.seg button{font:inherit;font-size:15px;border:0;background:var(--bg);color:var(--ink);padding:0 12px;min-height:44px;cursor:pointer;border-right:1px solid var(--axis)}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--blue)}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.02em}
+p{margin:.45em 0;max-width:62ch}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(2.5vw,14px)}
+.mono{font-family:var(--mono);font-size:12px;letter-spacing:.02em}
+mark{background:var(--hi);color:inherit;padding:0 .15em}
+
+/* header */
+header.top{border-bottom:2px solid var(--ink);background:var(--paper);position:sticky;top:0;z-index:1100}
+header.top .wrap{display:flex;align-items:stretch;gap:0 20px;min-height:58px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:800;font-size:21px;letter-spacing:-.03em;text-decoration:none;color:var(--ink)}
+.logo i{display:inline-grid;place-items:center;width:30px;height:30px;background:var(--gA);color:#fff;font-style:normal;border:2px solid var(--ink);font-size:17px;transform:rotate(-4deg)}
+.logo small{font-weight:500;font-size:15px;color:var(--ink2)}
+.tabs{display:flex}
+.tabs a{display:flex;align-items:center;padding:0 16px;text-decoration:none;color:var(--ink);font-weight:600;border-left:2px solid var(--ink)}
+.tabs a:last-child{border-right:2px solid var(--ink)}
+.tabs a[aria-current=page]{background:var(--ink);color:var(--paper)}
+
+/* intro + filters */
+.intro{display:flex;justify-content:space-between;align-items:end;gap:10px 30px;flex-wrap:wrap;padding:26px 0 16px}
+.intro h1{font-size:clamp(30px,4.2vw,52px);font-weight:800;max-width:17ch}
+.intro p{color:var(--ink2);font-size:17px;max-width:44ch;margin:0}
+.filters{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:12px 0}
+.fgroup{display:flex;flex-direction:column;gap:5px}
+.fgroup>span{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.seg{display:flex;border:2px solid var(--ink);background:var(--card)}
+.seg button{border:0;border-right:2px solid var(--ink);background:none;padding:0 12px;min-height:36px;cursor:pointer;font-weight:600;font-size:15px}
 .seg button:last-child{border-right:0}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:8px;font:inherit;font-size:14px;border:1px solid var(--axis);background:var(--bg);color:var(--ink);border-radius:22px;padding:0 12px;min-height:44px;cursor:pointer}
-.chip[aria-pressed=false]{opacity:.45;text-decoration:line-through}
-.dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block;box-shadow:0 0 0 2px var(--bg)}
-.mapgrid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:16px;align-items:stretch}
-#mapel{height:620px;border:1px solid var(--line);border-radius:8px;background:var(--panel);z-index:1}
-.leaflet-container{font:inherit;background:var(--panel)}
-.leaflet-tooltip{font-size:13px}
-#panel{height:620px;border:1px solid var(--line);border-radius:8px;background:var(--panel);display:flex;flex-direction:column;overflow:hidden}
-#panel .head{padding:14px 16px;border-bottom:1px solid var(--line)}
-#panel .body{overflow-y:auto;flex:1}
-.row{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 16px;cursor:pointer;min-height:52px}
-.row:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
-.row .nm{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .ad{font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .ct{font-size:13px;color:var(--ink2);text-align:right;white-space:nowrap}
-.back{font:inherit;font-size:14px;background:none;border:0;color:var(--focus);cursor:pointer;padding:6px 0;min-height:36px}
-.badge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;border-radius:4px;padding:2px 8px;border:1px solid currentColor}
-.kv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 4px}
-.kv div{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px}
-.kv b{display:block;font-size:22px;font-weight:800;line-height:1.1}
-.kv span{font-size:12px;color:var(--ink2);line-height:1.25;display:block}
-.fig{position:relative}
-.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-svg text{font-family:inherit;font-size:12px;fill:var(--ink2)}
-svg .lbl{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
-details.visit{border-top:1px solid var(--line)}
-details.visit summary{cursor:pointer;padding:10px 16px;font-size:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;list-style:none;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.seg.grades button{display:flex;align-items:center;gap:6px}
+.seg.grades button[aria-pressed=false]{color:var(--ink2);text-decoration:line-through}
+.kinds{display:flex;flex-wrap:wrap;gap:6px}
+.kind{border:1.5px solid var(--ink);background:var(--card);padding:4px 10px;cursor:pointer;font-size:14px;font-weight:500;border-radius:999px}
+.kind[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+input[type=search]{font:inherit;font-size:15px;border:2px solid var(--ink);background:var(--card);padding:6px 10px;min-height:40px;width:min(220px,80vw);color:var(--ink)}
+.picks{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:40px;padding:8px 0;font-size:14px;color:var(--ink2)}
+.pchip{display:inline-flex;gap:8px;align-items:center;background:var(--hi);border:1.5px solid var(--ink);color:var(--ink);padding:3px 4px 3px 10px;cursor:pointer;font-size:14px;font-weight:600}
+.pchip i{font-style:normal;font-weight:400;padding:0 5px}
+.pchip.plain{background:none}
+
+/* grade sticker */
+.gr{display:inline-grid;place-items:center;width:34px;height:34px;border:2px solid var(--ink);color:#fff;font-weight:800;font-size:19px;flex:none;line-height:1}
+.gr.sm{width:22px;height:22px;font-size:13px;border-width:1.5px}
+.gr.lg{width:56px;height:56px;font-size:32px;transform:rotate(-3deg)}
+.g0{background:var(--gA)}.g1{background:var(--gB);color:var(--ink)}.g2{background:var(--gC)}
+
+/* finder */
+.finder{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);border:2px solid var(--ink);background:var(--card)}
+#mapel{height:680px;border-right:2px solid var(--ink);z-index:1;background:#e9e3d6}
+.leaflet-container{font:inherit}
+.leaflet-tile-pane{filter:sepia(.22) saturate(.75) contrast(.95)}
+.maplegend{position:absolute;left:10px;bottom:26px;z-index:500;background:var(--card);border:2px solid var(--ink);padding:8px 10px;font-size:13px;display:grid;gap:4px;max-width:250px}
+.maplegend div{display:flex;gap:8px;align-items:center}
+.mapwrap{position:relative}
+#panel{height:680px;display:flex;flex-direction:column}
+.phead{padding:12px 16px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.phead h2{font-size:22px;font-weight:800}
+.phead select{font:inherit;font-size:14px;border:1.5px solid var(--ink);background:var(--card);padding:4px 6px;color:var(--ink)}
+.pbody{flex:1;overflow-y:auto}
+.spot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:8px 16px;cursor:pointer;min-height:64px}
+.spot:hover,.spot.hov{background:color-mix(in srgb,var(--hi) 35%,transparent)}
+.spot b{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spot .m{display:block;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spot .side{text-align:right;font-size:12px;color:var(--ink2);font-family:var(--mono);line-height:1.35}
+.spot .side b{font-family:"Bricolage Grotesque";font-size:16px;color:var(--ink);display:inline}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;border-top:2px solid var(--ink)}
+.pager .nums{display:flex;gap:4px;flex-wrap:wrap}
+.pager button{border:1.5px solid var(--ink);background:var(--card);min-width:34px;height:34px;cursor:pointer;font-weight:600;font-family:var(--mono);font-size:13px}
+.pager button[aria-current=true]{background:var(--ink);color:var(--paper)}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager .gap{padding:0 4px;color:var(--ink2);align-self:center}
+.none{padding:22px 16px;color:var(--ink2)}
+
+/* detail (inside panel) */
+.back{border:0;background:none;cursor:pointer;font-weight:600;padding:4px 0;color:var(--blue)}
+.dtop{display:flex;gap:14px;align-items:flex-start;margin-top:6px}
+.dtop h3{font-size:24px;font-weight:800}
+.stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.stats4 div{padding:10px 12px;border-right:1px solid var(--rule)}
+.stats4 div:last-child{border-right:0}
+.stats4 b{display:block;font-size:22px;font-weight:800;line-height:1}
+.stats4 span{font-size:12px;color:var(--ink2)}
+.sect{padding:12px 16px;border-bottom:1px solid var(--rule)}
+.sect h4{margin:0 0 6px;font-size:14px}
+.why{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:14px;padding:2px 0}
+.why .b{height:10px;background:var(--ink)}
+.why .c{text-align:right;font-family:var(--mono);font-size:12px}
+details.visit{border-bottom:1px solid var(--rule)}
+details.visit summary{cursor:pointer;padding:9px 16px;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;list-style:none}
 details.visit summary::-webkit-details-marker{display:none}
-details.visit summary::before{content:"+";width:14px;color:var(--ink2);font-weight:600}
-details.visit[open] summary::before{content:"−"}
-details.visit ul{margin:0;padding:0 16px 12px 38px;font-size:14px}
-details.visit li{margin:6px 0}
-details.visit li q{display:block;color:var(--ink2);font-size:13px;quotes:"“" "”"}
-.sev{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:6px;vertical-align:1px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--ink2);align-items:center}
-.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.legend i.c{border-radius:50%}
-.bars{margin-top:8px}
-.bar{display:grid;grid-template-columns:1.6em minmax(0,15em) minmax(0,1fr) minmax(0,12em);gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
-.bar .rk{color:var(--ink2);font-size:13px;text-align:right}
-.bar button{font:inherit;font-size:15px;font-weight:600;text-align:left;background:none;border:0;color:var(--ink);cursor:pointer;padding:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:36px}
-.bar button:hover{color:var(--focus);text-decoration:underline}
-.bar .trk{height:16px;position:relative}
-.bar .fill{position:absolute;left:0;top:0;bottom:0;border-radius:0 4px 4px 0;background:var(--t2)}
-.bar .v{font-size:13px;color:var(--ink2);white-space:nowrap}
-.bar .v b{color:var(--ink);font-size:15px}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px 48px;align-items:start}
-.dumb{margin-top:10px}
-.drow{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 7.5em;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
-.drow .nm{font-size:14px;line-height:1.3}
-.drow .trk{position:relative;height:20px}
-.drow .ln{position:absolute;top:9px;height:2px;background:var(--axis)}
-.drow .pt{position:absolute;top:3px;width:14px;height:14px;margin-left:-7px;border-radius:50%;box-shadow:0 0 0 2px var(--bg)}
-.drow .val{font-size:13px;color:var(--ink2);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.drow .val b{color:var(--ink)}
-.axisrow{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr) 7.5em;gap:12px;font-size:12px;color:var(--ink2)}
-.axisrow .ticks{position:relative;height:18px}
-.axisrow .ticks span{position:absolute;transform:translateX(-50%)}
-.tip{position:fixed;pointer-events:none;z-index:2000;background:var(--ink);color:var(--bg);font-size:13px;line-height:1.4;padding:8px 10px;border-radius:6px;max-width:260px;opacity:0;transition:opacity .12s}
-.callout{border-left:3px solid var(--t2);padding:4px 0 4px 14px;margin:16px 0}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
-th{font-weight:600;color:var(--ink2);font-size:13px}
-td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.scroll{overflow-x:auto}
-.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 36px}
-footer{background:var(--panel)}
-.empty{padding:24px 16px;color:var(--ink2);font-size:14px}
-#loading{font-size:14px;color:var(--ink2)}
-@media(max-width:900px){.mapgrid,.two{grid-template-columns:minmax(0,1fr)}#mapel{height:440px}#panel{height:auto;max-height:640px}.cols3{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:2px}.bar .rk{display:none}.bar button{grid-column:1/-1}.drow,.axisrow{grid-template-columns:minmax(0,1fr) 6.5em}.drow .nm{grid-column:1/-1}.axisrow>span:first-child{display:none}.kv{grid-template-columns:repeat(2,minmax(0,1fr))}table{font-size:13px}th,td{padding:6px 4px}}
+details.visit summary::before{content:"+";font-family:var(--mono);width:10px}
+details.visit[open] summary::before{content:"–"}
+details.visit ul{margin:0;padding:0 16px 10px 36px;font-size:13px}
+details.visit li{margin:5px 0}
+details.visit li q{display:block;color:var(--ink2);font-size:12px;quotes:"“" "”"}
+.res{font-family:var(--mono);font-size:11px;text-transform:uppercase;padding:1px 6px;border:1.5px solid currentColor}
+.sev{display:inline-block;width:9px;height:9px;margin-right:6px}
+
+/* compare section */
+.compare{margin-top:34px}
+.shead{display:flex;justify-content:space-between;align-items:end;gap:8px 30px;flex-wrap:wrap;margin-bottom:12px}
+.shead h2{font-size:clamp(26px,3vw,38px);font-weight:800}
+.shead p{color:var(--ink2);margin:0;max-width:52ch}
+.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink);background:var(--card)}
+.cgrid>section{padding:14px 16px;border-right:2px solid var(--ink);display:flex;flex-direction:column}
+.cgrid>section:last-child{border-right:0}
+.cgrid h3{font-size:19px;font-weight:800}
+.cgrid .sub{font-size:13px;color:var(--ink2);margin:2px 0 8px}
+.fig{position:relative;height:330px}
+.cgrid .fig{flex:1;min-height:360px}
+.fig>svg{position:absolute;inset:0;overflow:visible}
+svg text{font-family:var(--mono);font-size:10.5px;fill:var(--ink2)}
+.ax path,.ax line{stroke:var(--ink)}
+.grid line{stroke:var(--rule)}.grid path{display:none}
+.brush .selection{fill:var(--hi);fill-opacity:.45;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3}
+circle.d{stroke:var(--card);stroke-width:.7}
+circle.g0{fill:var(--gA)}circle.g1{fill:var(--gB)}circle.g2{fill:var(--gC)}
+circle.off{fill:var(--fade);opacity:.55}
+.hassel circle.d:not(.off){r:5;stroke:var(--ink);stroke-width:1}
+.ring{fill:none;stroke:var(--ink);stroke-width:2.5;pointer-events:none}
+.vs{display:grid;gap:10px;margin-top:4px}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
+.vrow .v{font-family:var(--mono);font-size:13px;text-align:right}
+.vrow .v b{font-family:"Bricolage Grotesque";font-size:18px;font-weight:800}
+.vbars{grid-column:1/-1;display:grid;gap:3px}
+.vbars span{display:block;height:8px}
+.vbars .p{background:var(--ink)}
+.vbars .a{background:none;border:1.5px solid var(--ink);height:8px}
+.key{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin:4px 0 8px;flex-wrap:wrap}
+.key i{display:inline-block;width:14px;height:8px;margin-right:5px;vertical-align:0}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) 3.3em;gap:2px 10px;width:100%;text-align:left;border:0;background:none;padding:6px 6px;cursor:pointer;border-bottom:1px solid var(--rule)}
+.rrow:hover{background:color-mix(in srgb,var(--hi) 30%,transparent)}
+.rrow[aria-pressed=true]{background:var(--hi)}
+.rrow .n{font-weight:700;font-size:14px}
+.rrow .n small{font-weight:400;color:var(--ink2);font-size:12px;margin-left:4px}
+.rrow .v{text-align:right;font-family:var(--mono);font-size:13px}
+.rrow .t{grid-column:1/-1;position:relative;height:9px}
+.rrow .t .p{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+.rrow .t .a{position:absolute;top:-2px;bottom:-2px;width:2.5px;background:var(--gC)}
+.tip{position:fixed;pointer-events:none;z-index:2000;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.35;padding:7px 10px;max-width:250px;opacity:0;transition:opacity .1s}
+footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
+
+/* about */
+.about{max-width:1080px}
+.about .lead{padding:30px 0 20px;border-bottom:2px solid var(--ink)}
+.about .lead h1{font-size:clamp(32px,4.4vw,54px);font-weight:800;max-width:18ch}
+.about .lead p{font-size:18px;color:var(--ink2)}
+.arow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:10px 40px;padding:22px 0;border-bottom:1px solid var(--rule)}
+.arow h2{font-size:22px;font-weight:800}
+.arow ul,.arow ol{margin:.2em 0;padding-left:1.2em}
+.arow li{margin:.35em 0;max-width:66ch}
+.gradekey{display:grid;gap:8px}
+.gradekey div{display:flex;gap:12px;align-items:center}
+@media(max-width:1050px){.cgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cgrid>section:nth-child(2){border-right:0}.cgrid>section:last-child{grid-column:1/-1;border-top:2px solid var(--ink)}}
+@media(max-width:860px){.finder{grid-template-columns:minmax(0,1fr)}#mapel{height:420px;border-right:0;border-bottom:2px solid var(--ink)}#panel{height:auto}.pbody{overflow:visible}.cgrid{grid-template-columns:minmax(0,1fr)}.cgrid>section{border-right:0!important;border-bottom:2px solid var(--ink)}.cgrid>section:last-child{border-bottom:0}.arow{grid-template-columns:minmax(0,1fr)}.logo small{display:none}}
+@media(max-width:560px){.stats4{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs a{padding:0 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<nav class="top" aria-label="Sections"><div class="wrap">
-  <b>Eat Safe Near Campus</b>
-  <a href="#map">Map &amp; lookup</a><a href="#repeat">Repeat problems</a><a href="#violations">What goes wrong</a><a href="#trend">Over time</a><a href="#about">About &amp; method</a>
-</div></nav>
-
-<header class="band"><div class="wrap">
-  <h1>Two in five food businesses near Northeastern were cited for a foodborne-illness risk on more than one inspection</h1>
-  <p class="dek">Boston inspects every licensed kitchen, but the city's records list one violation at a time. We turned <span id="rawRows">890,000</span> inspection records into one record per place, so you can see which spots near campus keep repeating the most dangerous violations, and what goes wrong most often in your neighborhood.</p>
-  <div class="stats" id="stats">
-    <div class="stat"><b id="sN">745</b><span>open food businesses within 1 mile of campus, inspected in the past 3 years</span></div>
-    <div class="stat red"><b id="sRep">40%</b><span>had foodborne-illness-risk violations cited on 2 or more visits</span></div>
-    <div class="stat"><b id="sFail">53%</b><span>of near-campus inspections failed in 2026, vs <span id="sFailB">48%</span> across Boston</span></div>
-    <div class="stat"><b id="sClo">64</b><span>were closed or had their permit suspended at least once</span></div>
-  </div>
-  <p class="small" id="loading">Loading 4.6 MB of inspection data…</p>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#find"><i>A</i>Eat Safe <small>near Northeastern</small></a>
+  <nav class="tabs" aria-label="Pages"><a href="#find" id="tabF">Find a spot</a><a href="#about" id="tabA">How this works</a></nav>
 </div></header>
 
-<section class="band" id="map"><div class="wrap">
-  <h2>Look up any place before you eat there</h2>
-  <p>Each dot is an open food business, coloured by its record over the past 3 years. Click a dot or a name to see every inspection, what was cited, and the inspector's notes.</p>
-  <div class="ctrls">
-    <label for="q">Search name or street<input type="search" id="q" placeholder="e.g. Huntington, Boston Shawarma" autocomplete="off"></label>
-    <label>Distance from campus<div class="seg" id="radSeg" role="group" aria-label="Distance from campus">
-      <button data-r="0.5" aria-pressed="false">½ mi</button><button data-r="1" aria-pressed="true">1 mi</button><button data-r="1.5" aria-pressed="false">1½ mi</button><button data-r="99" aria-pressed="false">All Boston</button></div></label>
-    <label for="cat">Type of place<select id="cat">
-      <option value="food">Restaurants, take-out &amp; trucks</option><option value="all">All food businesses</option><option value="RF">Grocery &amp; convenience only</option></select></label>
+<!-- ================= FIND ================= -->
+<main id="find"><div class="wrap">
+  <div class="intro">
+    <h1>Where's a clean place to eat near campus?</h1>
+    <p>Every place to eat within a 30-minute walk of Northeastern, graded from 3 years of Boston health inspections.</p>
   </div>
-  <div class="chips" id="tierChips" role="group" aria-label="Filter by record"></div>
-  <div class="mapgrid" style="margin-top:14px">
-    <div id="mapel" role="region" aria-label="Map of food businesses"></div>
-    <div id="panel" aria-live="polite"><div class="head"></div><div class="body"></div></div>
-  </div>
-  <p class="small">A foodborne-illness-risk violation (the city's highest level, "Priority" in the food code) is one directly linked to making people sick, such as food held at unsafe temperatures or raw meat stored over ready-to-eat food. One citation can be a single bad day; we highlight places where it happened on <em>more than one</em> visit.</p>
-</div></section>
 
-<section class="band" id="repeat"><div class="wrap">
-  <h2 id="repTitle">The places near campus cited for foodborne-illness risks most often</h2>
-  <p>Ranked among places inspected at least 4 times in the past 3 years, so one bad visit does not define a business. Failed visits are usually followed by a re-inspection, and a violation still unfixed at that re-inspection counts again.</p>
-  <div class="ctrls">
-    <label>Distance<div class="seg" id="repRad" role="group" aria-label="Distance for ranking"><button data-r="0.5" aria-pressed="false">½ mi</button><button data-r="1" aria-pressed="true">1 mi</button><button data-r="1.5" aria-pressed="false">1½ mi</button></div></label>
-    <label for="repSort">Rank by<select id="repSort"><option value="f3">Visits with a foodborne-illness risk</option><option value="fr">Share of inspections failed</option></select></label>
+  <div class="filters">
+    <div class="fgroup"><span>Walk from campus</span><div class="seg" id="walkSeg">
+      <button data-w="5" aria-pressed="false">5 min</button><button data-w="10" aria-pressed="false">10 min</button><button data-w="20" aria-pressed="true">20 min</button><button data-w="30" aria-pressed="false">30 min</button></div></div>
+    <div class="fgroup"><span>Grade</span><div class="seg grades" id="gradeSeg">
+      <button data-g="0" aria-pressed="true"><span class="gr sm g0">A</span></button><button data-g="1" aria-pressed="true"><span class="gr sm g1">B</span></button><button data-g="2" aria-pressed="true"><span class="gr sm g2">C</span></button></div></div>
+    <div class="fgroup" style="flex:1 1 420px"><span>Craving</span><div class="kinds" id="kinds"></div></div>
+    <div class="fgroup"><span>Search</span><input type="search" id="q" placeholder="Name or street" autocomplete="off"></div>
   </div>
-  <div class="bars" id="repBars"></div>
-</div></section>
+  <div class="picks" id="picks"></div>
 
-<section class="band" id="violations"><div class="wrap">
-  <h2 id="vTitle">What inspectors cite most, by neighborhood</h2>
-  <p>For diners this shows what to watch for; for restaurant owners and Main Streets districts it shows which problems are most common nearby, compared with the city as a whole. Each value is the share of inspections in the area that cited at least one such violation.</p>
-  <div class="ctrls">
-    <label for="area">Area<select id="area"></select></label>
-    <label for="sevSel">Violations included<select id="sevSel"><option value="1">All violations</option><option value="2">Critical and foodborne-illness risk</option><option value="3">Foodborne-illness risk only</option></select></label>
+  <div class="finder">
+    <div class="mapwrap">
+      <div id="mapel" role="region" aria-label="Map of places to eat"></div>
+      <div class="maplegend">
+        <div><span class="gr sm g0">A</span>No food-poisoning risks found</div>
+        <div><span class="gr sm g1">B</span>Found on 1 inspection</div>
+        <div><span class="gr sm g2">C</span>Found on 2 or more</div>
+      </div>
+    </div>
+    <div id="panel" aria-live="polite"></div>
   </div>
-  <div class="legend"><span><i class="c" style="background:var(--area)"></i><span id="areaLbl">Within 1 mile of Northeastern</span></span><span><i class="c" style="background:var(--city)"></i>All of Boston</span></div>
-  <div class="two" style="margin-top:12px">
-    <div><h3>By type of problem</h3><div class="dumb" id="themes"></div></div>
-    <div><h3>The 10 most-cited specific violations</h3><div class="dumb" id="specific"></div></div>
-  </div>
-</div></section>
 
-<section class="band" id="trend"><div class="wrap">
-  <h2 id="tTitle">Near-campus inspections have failed more often than Boston's every year since 2022</h2>
-  <div class="two" style="margin-top:14px">
-    <div><h3>Share of inspections failed</h3><p class="small">Failed or closed, out of all inspections that ended in pass, fail or closure. 2026 runs through <span class="thru">Dec 1</span>.</p><div class="fig" id="trendA" style="height:300px"></div></div>
-    <div><h3>Share of inspections citing a foodborne-illness risk</h3><p class="small">Shown from 2021 only: the state food code changed in 2019, so earlier severity labels are not comparable.</p><div class="fig" id="trendB" style="height:300px"></div></div>
-  </div>
-  <details style="margin-top:16px"><summary class="small" style="cursor:pointer;min-height:44px;display:flex;align-items:center">Show the numbers as a table</summary><div class="scroll"><table id="trendTbl"></table></div></details>
-</div></section>
+  <section class="compare" id="compare">
+    <div class="shead">
+      <h2>Drag to compare</h2>
+      <p>Every dot is one spot. Draw a box on either chart and those spots <mark>light up</mark> on the other chart, the map and the list.</p>
+    </div>
+    <div class="cgrid">
+      <section><h3>Close vs. clean</h3><div class="sub">Walking time and how many violations a typical inspection finds. Bottom left is close and clean.</div><div class="fig" id="scA"></div></section>
+      <section><h3>Track record</h3><div class="sub">How often it's been inspected and how often it failed. Bottom right is a long, clean record.</div><div class="fig" id="scB"></div></section>
+      <section><h3 id="cmpT">Your picks vs. everywhere</h3><div class="sub" id="cmpS"></div>
+        <div class="key"><span><i style="background:var(--ink)"></i>Your picks</span><span><i style="border:1.5px solid var(--ink)"></i>All spots in range</span></div>
+        <div class="vs" id="vs"></div>
+        <h3 style="font-size:16px;margin-top:18px">What inspectors found</h3>
+        <div class="sub">% of inspections. Click one to see where it was found.</div>
+        <div class="key"><span><i style="background:var(--ink)"></i>Your picks</span><span><i style="background:var(--gC);width:3px"></i>All in range</span></div>
+        <div id="reasons"></div>
+      </section>
+    </div>
+  </section>
+  <footer>Data: City of Boston, Analyze Boston (public domain), through <span class="thru"></span>. Grades are ours, based on past inspections. They don't tell you how a place is doing today.</footer>
+</div></main>
 
-<section class="band" id="about"><div class="wrap">
-  <h2>Why we built this, and how</h2>
-  <div class="cols3" style="margin-top:18px">
-    <div><h3>The problem</h3>
-      <p>Students want quick, affordable meals near campus but have no easy way to tell which places have repeated safety problems. Small restaurant owners, and the neighborhood Main Streets groups that support them, don't know which violations are most common in their area.</p>
-      <p>The city's <a href="https://www.boston.gov/departments/inspectional-services/mayors-food-court">Mayor's Food Court</a> shows one business at a time as a list of raw violation codes. It offers no map, no comparison between places or neighborhoods, no plain-language grouping, and no trend.</p></div>
-    <div><h3>Who it's for and what they need to do</h3>
-      <table><tbody>
-        <tr><td><b>T1</b></td><td>Find nearby places with <em>repeated</em> serious violations → <a href="#map">map</a>, <a href="#repeat">ranking</a></td></tr>
-        <tr><td><b>T2</b></td><td>See which violations are most common in an area, compared with Boston → <a href="#violations">neighborhood view</a></td></tr>
-        <tr><td><b>T3</b></td><td>Know whether things are getting better or worse → <a href="#trend">trend</a></td></tr>
-        <tr><td><b>T4</b></td><td>Look up one place's full inspection history → <a href="#map">lookup panel</a></td></tr>
-      </tbody></table></div>
-    <div><h3>How to read the records</h3>
-      <p><span class="sev" style="background:var(--s3)"></span><b>Foodborne-illness risk</b> (*** / "P"): directly linked to illness, e.g. unsafe holding temperatures, cross-contamination.</p>
-      <p><span class="sev" style="background:var(--s2)"></span><b>Critical</b> (** / "Pf"): supports safety, e.g. pests, no soap at the handwashing sink.</p>
-      <p><span class="sev" style="background:var(--s1)"></span><b>Minor</b> (* / "C"): upkeep, e.g. worn floors, unlabeled containers.</p></div>
+<!-- ================= ABOUT ================= -->
+<main id="about" hidden><div class="wrap about">
+  <div class="lead">
+    <h1>How this works</h1>
+    <p>DS 4200 Final Project · Fall 2026 · Team: <em>add names</em></p>
   </div>
-  <div class="cols3" style="margin-top:28px">
-    <div><h3>Method</h3>
-      <p>Data: City of Boston <a href="https://data.boston.gov/dataset/food-establishment-inspections">Food Establishment Inspections</a> on Analyze Boston (Public Domain, PDDL), downloaded <span class="thru2">Dec 2, 2026</span>, plus <a href="https://data.boston.gov/dataset/active-food-establishment-licenses">Active Food Establishment Licenses</a> to locate businesses.</p>
-      <p>One raw row is one violation. We grouped rows into inspections (license + inspection time). Rows marked "Pass" are earlier violations found <em>corrected</em> at a re-inspection, so we count only rows marked "Fail" as cited violations; counting all rows would double-count. Only businesses whose license is active today are shown. Distance is straight-line from Centennial Common.</p></div>
-    <div><h3>Limits</h3>
-      <p>An inspection is a snapshot of one day. Places with more problems are inspected more often, so their counts grow faster. Complaint-driven inspections are not marked separately in the data. About 9% of records lack coordinates; we filled most from the license file. Allergen safety has no separate violation code (it falls under "person in charge" knowledge), so this site cannot rank allergen handling.</p></div>
-    <div><h3>Design decisions</h3>
-      <p>One colour language across every view: red always means foodborne-illness risk. Places are ranked only with at least 4 inspections, to be fair to businesses. We group about 300 code numbers into 8 plain-language problem types, and keep the official wording in the detail view. Rates, not raw counts, are compared between areas of different size.</p></div>
-  </div>
-</div></section>
-
-<footer class="band"><div class="wrap small">
-  <p>DS 4200 final project. Data: City of Boston, Analyze Boston (PDDL). Map tiles © Esri, © OpenStreetMap contributors; neighborhood outlines: BPDA. Data through <span class="thru2">Dec 1, 2026</span>. Inspection results describe past visits and do not guarantee current conditions.</p>
-</div></footer>
+  <div class="arow"><h2>The idea</h2><div>
+    <p>Boston inspects every restaurant, and the results are public. But the city's lookup tool, the <a href="https://www.boston.gov/departments/inspectional-services/mayors-food-court">Mayor's Food Court</a>, shows one place at a time as a list of code numbers. It doesn't help you pick between two places on Huntington Ave.</p>
+    <p>We turned <span id="aRows"></span> inspection records into a simple grade for every place near campus, put them on a map, and made them easy to compare.</p></div></div>
+  <div class="arow"><h2>Who it's for</h2><div>
+    <ul><li><b>Northeastern students</b> looking for somewhere close, clean and worth it.</li>
+    <li>Also useful for <b>restaurant owners</b> and neighborhood <b>Main Streets</b> groups who want to see which problems are common nearby.</li></ul></div></div>
+  <div class="arow"><h2>The grade</h2><div class="gradekey">
+    <div><span class="gr g0">A</span>No food-poisoning-risk violations in 3 years.</div>
+    <div><span class="gr g1">B</span>A food-poisoning-risk violation on 1 inspection.</div>
+    <div><span class="gr g2">C</span>Found on 2 or more inspections.</div>
+    <p style="margin-top:6px">"Food-poisoning risk" is the city's most serious level (officially "foodborne illness risk factor"), like food kept at unsafe temperatures or raw meat stored over ready-to-eat food. One bad day is a B. A pattern is a C. Smaller problems, like a worn floor, don't change the grade, but they do show up in each place's record.</p></div></div>
+  <div class="arow"><h2>How to use it</h2><div><ol>
+    <li>Set how far you'll walk, what you're craving, and which grades to show.</li>
+    <li>Browse the list next to the map, 7 spots per page. Sort by best record, closest, or most recently inspected.</li>
+    <li>Click a spot for every inspection and what the inspector wrote.</li>
+    <li>In <b>Drag to compare</b>, draw a box on either chart. The spots you pick are highlighted on the other chart and the map, the list shows only them, and the panel compares them with everything else in range.</li>
+    <li>Click a problem like "Pests" to see only spots where it was found.</li></ol></div></div>
+  <div class="arow"><h2>The data</h2><div><ul>
+    <li><a href="https://data.boston.gov/dataset/food-establishment-inspections">Food Establishment Inspections</a>, Analyze Boston, one row per violation, through <span class="thru"></span>.</li>
+    <li><a href="https://data.boston.gov/dataset/active-food-establishment-licenses">Active Food Establishment Licenses</a>, to place businesses on the map.</li></ul></div></div>
+  <div class="arow"><h2>What we did</h2><div><ol>
+    <li>Grouped violation rows into inspections (license + time).</li>
+    <li>Counted only violations marked "Fail". Rows marked "Pass" are old problems found fixed at a follow-up visit.</li>
+    <li>Sorted about 300 violation codes into 7 plain reasons, like pests or cleaning.</li>
+    <li>Kept places with an active license and an inspection since <span class="from"></span>. Left out private clubs and corporate cafeterias.</li>
+    <li>Walking time is straight-line distance from Centennial Common at 20 minutes per mile, so real routes take a bit longer.</li>
+    <li>Craving tags are guessed from the business name, so many places don't have one.</li>
+    <li>Built with Python (pandas), D3 for the charts and brushing, and Leaflet for the map.</li></ol></div></div>
+  <div class="arow"><h2>What it can't tell you</h2><div><ul>
+    <li>Prices, deals, menus or taste. The city data doesn't include them.</li>
+    <li>How a place is doing today. An inspection is one visit.</li>
+    <li>Places with problems get inspected more often, so their counts add up faster.</li></ul></div></div>
+  <div class="arow"><h2>Bigger picture</h2><div>
+    <p>Share of inspections failed each year: within 1 mile of campus (<b style="color:var(--gC)">red</b>) vs. all of Boston (<b>black</b>).</p>
+    <div class="fig" id="trendA" style="height:230px"></div></div></div>
+  <footer>Map tiles © Esri, © OpenStreetMap contributors.</footer>
+</div></main>
 
 <div class="tip" id="tip" role="tooltip"></div>
+<script src="vendor/d3.min.js"></script>
 <script src="vendor/leaflet.js"></script>
-<script src="neighborhoods.js"></script>
 <script src="data.js"></script>
 <script>
 {
 const D = window.DATA, $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const pct = (x, d = 0) => (x * 100).toFixed(d) + "%";
+const pct = x => isFinite(x) ? Math.round(x * 100) + "%" : "–";
+const pdate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const fdate = (s, y = true) => pdate(s).toLocaleDateString("en-US", y ? {month: "short", day: "numeric", year: "numeric"} : {month: "short", day: "numeric"});
 const probe = document.createElement("i"); probe.style.display = "none"; document.body.appendChild(probe);
 const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
-const pdate = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
-const fdate = s => pdate(s).toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"});
-const TIER = [{n: "No foodborne-risk violations", v: "--t0"}, {n: "Foodborne risk on 1 visit", v: "--t1"}, {n: "Foodborne risk on 2+ visits", v: "--t2"}];
-const OUT = {P: "Passed", F: "Failed", C: "Closed / suspended", O: "Other / admin"};
-const SEVN = ["", "Minor", "Critical", "Foodborne-illness risk"];
-const FOOD = new Set(["FS", "FT", "MFW"]);
+const GR = ["A", "B", "C"];
+const OUT = {P: "Passed", F: "Failed", C: "Closed", O: "Other"};
+const OUTC = {P: "var(--gA)", F: "var(--gC)", C: "var(--gC)", O: "var(--ink2)"};
+const SEVN = ["", "Minor", "Critical", "Food-poisoning risk"];
 const tip = $("#tip");
-const showTip = (ev, html) => { tip.innerHTML = html; tip.style.opacity = 1; const x = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8); tip.style.left = x + "px"; tip.style.top = (ev.clientY + 14) + "px"; };
+const showTip = (ev, h) => { tip.innerHTML = h; tip.style.opacity = 1; tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = Math.min(ev.clientY + 14, innerHeight - tip.offsetHeight - 8) + "px"; };
 const hideTip = () => tip.style.opacity = 0;
-const thru = fdate(D.meta.through);
-$$(".thru").forEach(e => e.textContent = pdate(D.meta.through).toLocaleDateString("en-US", {month: "short", day: "numeric"}));
-$$(".thru2").forEach(e => e.textContent = thru);
-$("#loading").remove();
-$("#rawRows").textContent = D.meta.rawRows.toLocaleString();
-D.keys.forEach(k => k.d = k.d.replace(/^\([A-Z]\)\s*/, ""));
-const EST = D.est;
-const byId = new Map(EST.map(e => [e.id, e]));
+$$(".thru").forEach(e => e.textContent = fdate(D.meta.through));
+$$(".from").forEach(e => e.textContent = fdate(D.meta.from));
+$("#aRows").textContent = D.meta.rawRows.toLocaleString();
 
-/* ---------- hero figures ---------- */
-{
-  const near = EST.filter(e => e.mi != null && e.mi <= 1);
-  $("#sN").textContent = near.length.toLocaleString();
-  $("#sRep").textContent = pct(near.filter(e => e.t === 2).length / near.length);
-  $("#sClo").textContent = near.filter(e => e.nc > 0).length;
-  const last = D.trend[D.trend.length - 1];
-  $("#sFail").textContent = pct(last.campus); $("#sFailB").textContent = pct(last.boston);
-}
+/* ---------- data prep ---------- */
+D.keys.forEach(k => k.d = k.d.replace(/^\([A-Z]\)\s*/, ""));
+const TH = D.meta.themes.filter(t => t !== "Other"), NT = TH.length, TI = new Map(TH.map((t, i) => [t, i]));
+const SHORT = {"Pests": "Pests", "Temperature control": "Food temperature", "Handwashing & staff hygiene": "Handwashing & hygiene",
+  "Cross-contamination & storage": "Storage & raw meat", "Cleaning & sanitizing": "Cleaning", "Management & certification": "No trained manager",
+  "Building, plumbing & equipment": "Building & equipment"};
+const EX = {"Pests": "mice, roaches", "Temperature control": "too warm or too cold", "Handwashing & staff hygiene": "no soap, bare hands",
+  "Cross-contamination & storage": "raw near ready-to-eat", "Cleaning & sanitizing": "dirty surfaces", "Management & certification": "no certified manager",
+  "Building, plumbing & equipment": "leaks, broken floors"};
+D.keys.forEach(k => k.ti = TI.has(k.t) ? TI.get(k.t) : -1);
+const KINDS = [
+  ["coffee", "Coffee & tea", /coffee|caf[eé]|espresso|\btea\b|boba|bubble|starbucks|dunkin|caffe|kung fu|tatte|blue bottle|pavement/i],
+  ["pizza", "Pizza", /pizz/i],
+  ["asian", "Asian", /sushi|ramen|thai|pho\b|china|chinese|wok|noodle|dumpling|asian|korean|japan|tokyo|teriyaki|bao|malatang|hot ?pot|curry|bento|india|tandoor|masala|szechuan|sichuan|hunan|viet|banh|seoul|panda|yamato|fuji|basho|bangkok|zaku|santouka|hojoko|mandarin|kbbq|gyu|udon|izakaya/i],
+  ["mexican", "Mexican", /taco|burrito|mexic|chipotle|cantina|taqueria|quesad|azteca|el pelon|anna's/i],
+  ["halal", "Halal & Mediterranean", /halal|shawarma|falafel|gyro|kebab|mediterr|greek|lebanes|cava|pita|saloniki|taverna|ali baba/i],
+  ["burger", "Burgers & chicken", /burger|grill|wings|shake shack|bbq|five guys|chicken|popeyes|wendy|mcdonald|cluck|smash|steak/i],
+  ["sandwich", "Sandwiches & delis", /\bsubs?\b|sandwich|deli\b|bagel|panera|jersey mike|wrap|subway|potbelly|cosi|philly/i],
+  ["salad", "Salads & bowls", /salad|bowl|poke|juice|smoothie|acai|vegan|vegetarian|sweetgreen|\bdig\b|fresh|milkweed|life alive/i],
+  ["sweets", "Sweets", /bak|donut|dessert|ice cream|cream|cake|cookie|crepe|sweet|gelato|insomnia|amorino|creamery|pastr|chocolate/i],
+  ["quick", "Fast food & trucks", /mcdonald|wendy|popeyes|burger king|kfc|taco bell|subway|chipotle|panera|dunkin|starbucks|domino|papa john|five guys|shake shack|chick-fil|qdoba|sweetgreen|cava|jersey mike|panda|wingstop|pizza hut|7-eleven|truck/i],
+];
+const PRIVATE = /\bclub\b|\bflik\b|sodexo|aramark|cafeteria|commissary|catering|employee/i;
+const FOOD = new Set(["FS", "FT", "MFW"]);
+const EST = D.est.filter(e => e.mi != null && e.mi <= 1.5 && e.la != null && !PRIVATE.test(e.n) && (FOOD.has(e.c) || e.c === "RF"));
+const byId = new Map(EST.map(e => [e.id, e]));
+const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+EST.forEach(e => {
+  e.g = e.t;
+  e.walk = Math.max(1, Math.round(e.mi * 20));
+  e.fr = (e.nf + e.nc) / e.nv;
+  e.vpi = e.h.reduce((a, v) => a + v.s[0] + v.s[1] + v.s[2], 0) / e.nv;
+  e.kinds = new Set(KINDS.filter(([k, , r]) => r.test(e.n)).map(([k]) => k));
+  if (e.c === "MFW") e.kinds.add("quick");
+  e.kind = e.c === "RF" ? "Grocery" : (KINDS.find(([k]) => e.kinds.has(k) && k !== "quick") || KINDS.find(([k]) => e.kinds.has(k)) || [, ""])[1];
+  e.tc = new Array(NT).fill(0);
+  e.h.forEach(v => { v.mk = 0; (v.v || []).forEach(([k]) => { const t = D.keys[k].ti; if (t >= 0) v.mk |= 1 << t; }); for (let t = 0; t < NT; t++) if (v.mk >> t & 1) e.tc[t]++; });
+  const mx = Math.max(...e.tc); e.top = mx ? e.tc.indexOf(mx) : -1;
+  e.last = [...e.h].reverse().find(v => v.o !== "O") || e.h[e.h.length - 1];
+  const h = hash(e.id); e.j = [(h & 1023) / 1023 - .5, (h >> 10 & 1023) / 1023 - .5];
+});
+const VMAX = Math.ceil(d3.quantile(EST.map(e => e.vpi).sort(d3.ascending), .98));
+const NMAX = Math.ceil(d3.quantile(EST.map(e => e.nv).sort(d3.ascending), .99));
 
 /* ---------- state ---------- */
-const S = {r: 1, cat: "food", tiers: new Set([0, 1, 2]), q: "", sel: null};
-const catOK = e => S.cat === "all" ? true : S.cat === "food" ? FOOD.has(e.c) : e.c === S.cat;
-function filtered() {
-  const q = S.q.trim().toLowerCase();
-  return EST.filter(e => catOK(e) && S.tiers.has(e.t) &&
-    (q ? (e.n.toLowerCase().includes(q) || e.a.toLowerCase().includes(q)) : (e.mi != null && e.mi <= S.r)));
+const F = {walk: 20, grades: new Set([0, 1, 2]), kind: "all", q: ""};
+const sel = {a: null, b: null, reason: null, hover: null};
+const L = {sort: "best", page: 0, open: null, per: 7};
+const inBase = e => {
+  if (!F.grades.has(e.g)) return false;
+  if (F.kind === "grocery") { if (e.c !== "RF") return false; }
+  else { if (e.c === "RF") return false; if (F.kind !== "all" && !e.kinds.has(F.kind)) return false; }
+  const q = F.q.trim().toLowerCase();
+  if (q) return e.n.toLowerCase().includes(q) || e.a.toLowerCase().includes(q);
+  return e.mi * 20 <= F.walk + .25;
+};
+const inBr = (b, x, y) => !b || (x >= b[0][0] && x <= b[0][1] && y >= b[1][0] && y <= b[1][1]);
+const picked = e => inBr(sel.a, e.ax, e.ay) && inBr(sel.b, e.bx, e.by) && (sel.reason == null || e.tc[sel.reason] > 0);
+const hasSel = () => !!(sel.a || sel.b || sel.reason != null);
+
+let C;
+function compute() {
+  const base = EST.filter(inBase), P = base.filter(picked);
+  const agg = list => { const r = {n: list.length, A: 0, v: 0, nv: 0, nf: 0, w: 0, th: new Array(NT).fill(0)};
+    list.forEach(e => { r.A += e.g === 0; r.v += e.vpi; r.nv += e.nv; r.nf += e.nf + e.nc; r.w += e.walk; for (let t = 0; t < NT; t++) r.th[t] += e.tc[t]; }); return r; };
+  return {base, baseSet: new Set(base.map(e => e.id)), P, Pset: new Set(P.map(e => e.id)), pa: agg(P), ba: agg(base)};
 }
+let raf = 0;
+const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
+function render() { C = compute(); mapUpdate(); A.update(); B.update(); panel(); compareBox(); reasons(); picks(); }
 
 /* ---------- map ---------- */
-const map = L.map("mapel", {preferCanvas: true, scrollWheelZoom: false, zoomSnap: .5}).setView(D.meta.nu, 15);
-map.on("focus click", () => map.scrollWheelZoom.enable());
-map.on("blur mouseout", () => map.scrollWheelZoom.disable());
-const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
-let tiles = null;
-function setTiles() {
-  if (tiles) map.removeLayer(tiles);
-  tiles = L.tileLayer(`https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_${isDark() ? "Dark" : "Light"}_Gray_Base/MapServer/tile/{z}/{y}/{x}`,
-    {maxZoom: 19, maxNativeZoom: 16, attribution: "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors"}).addTo(map);
-  tiles.bringToBack();
+const map = L_map();
+function L_map() {
+  const m = window.L.map("mapel", {preferCanvas: true, scrollWheelZoom: false, zoomSnap: .5}).setView(D.meta.nu, 15);
+  m.on("focus click", () => m.scrollWheelZoom.enable()); m.on("blur mouseout", () => m.scrollWheelZoom.disable());
+  window.L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+    {maxZoom: 19, maxNativeZoom: 16, attribution: "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors"}).addTo(m);
+  return m;
 }
-const hoods = L.geoJSON(window.HOODS, {interactive: false, style: () => ({color: css("--axis"), weight: 1, fillColor: css("--ink"), fillOpacity: .02})}).addTo(map);
-const ring = L.circle(D.meta.nu, {radius: 1609.34, color: css("--ink"), weight: 1.5, dashArray: "5 5", fill: false, interactive: false}).addTo(map);
-const nuMark = L.circleMarker(D.meta.nu, {radius: 7, color: css("--bg"), weight: 2, fillColor: css("--ink"), fillOpacity: 1}).addTo(map)
-  .bindTooltip("Northeastern University", {permanent: true, direction: "right", offset: [8, 0]});
-const layer = L.layerGroup().addTo(map);
-const markers = new Map();
-[...EST].filter(e => e.la != null).sort((a, b) => a.t - b.t).forEach(e => {
-  const m = L.circleMarker([e.la, e.lo], {radius: 6, weight: 1.5});
-  m.bindTooltip(() => `<b>${esc(e.n)}</b><br>${esc(TIER[e.t].n)}`, {direction: "top", offset: [0, -6]});
-  m.on("click", () => select(e.id));
+const Lf = window.L;
+const ink = css("--ink"), card = css("--card"), fade = css("--fade"), GC = [css("--gA"), css("--gB"), css("--gC")];
+const ring = Lf.circle(D.meta.nu, {radius: 1609.34, color: ink, weight: 1.5, dashArray: "6 6", fill: false, interactive: false}).addTo(map);
+Lf.circleMarker(D.meta.nu, {radius: 8, color: card, weight: 2.5, fillColor: ink, fillOpacity: 1, interactive: false}).addTo(map)
+  .bindTooltip("Centennial Common", {permanent: true, direction: "right", offset: [9, 0]});
+const layer = Lf.layerGroup().addTo(map), markers = new Map();
+EST.forEach(e => {
+  const m = Lf.circleMarker([e.la, e.lo], {radius: 5, weight: 1.2});
+  m.on("mouseover", ev => { setHover(e.id); showTip(ev.originalEvent, tipHtml(e)); });
+  m.on("mouseout", () => { setHover(null); hideTip(); });
+  m.on("click", () => openSpot(e.id));
   markers.set(e.id, m);
 });
-const selRing = L.circleMarker([0, 0], {radius: 11, weight: 3, fill: false, interactive: false});
-function paint() {
-  const bg = css("--bg");
-  markers.forEach((m, id) => m.setStyle({color: bg, fillColor: css(TIER[byId.get(id).t].v), fillOpacity: .92}));
-  hoods.setStyle({color: css("--axis"), fillColor: css("--ink")});
-  ring.setStyle({color: css("--ink")}); nuMark.setStyle({color: bg, fillColor: css("--ink")});
-  selRing.setStyle({color: css("--ink")});
+const hovRing = Lf.circleMarker([0, 0], {radius: 11, weight: 3, color: ink, fill: false, interactive: false});
+const openRing = Lf.circleMarker([0, 0], {radius: 13, weight: 4, color: css("--blue"), fill: false, interactive: false});
+let lastFit = "";
+function mapUpdate() {
+  const any = hasSel();
+  markers.forEach((m, id) => {
+    const e = byId.get(id), st = !C.baseSet.has(id) ? 0 : (!any || C.Pset.has(id)) ? 2 : 1;
+    if (st === e._ms) return; e._ms = st;
+    if (!st) return layer.removeLayer(m);
+    if (!layer.hasLayer(m)) layer.addLayer(m);
+    m.setStyle(st === 2 ? {radius: 6, color: ink, weight: 1.2, fillColor: GC[e.g], fillOpacity: 1} : {radius: 3.5, color: card, weight: 0, fillColor: fade, fillOpacity: .8});
+    if (st === 2) m.bringToFront();
+  });
+  ring.setRadius(F.walk / 20 * 1609.34);
+  const k = F.walk + "|" + F.q;
+  if (k !== lastFit) { lastFit = k;
+    if (F.q && C.base.length) map.fitBounds(Lf.latLngBounds(C.base.map(e => [e.la, e.lo])).pad(.2), {maxZoom: 16});
+    else if (!F.q) map.fitBounds(ring.getBounds(), {padding: [8, 8]}); }
 }
-function renderMap(fit) {
-  const list = filtered(); layer.clearLayers();
-  list.forEach(e => markers.has(e.id) && layer.addLayer(markers.get(e.id)));
-  ring.setRadius(Math.min(S.r, 3) * 1609.34);
-  if (S.r > 3 || S.q) map.removeLayer(ring); else ring.addTo(map);
-  if (fit) {
-    if (S.q && list.some(e => e.la)) map.fitBounds(L.latLngBounds(list.filter(e => e.la).map(e => [e.la, e.lo])).pad(.15), {maxZoom: 16});
-    else if (!S.q) S.r > 3 ? map.setView([42.32, -71.08], 12) : map.fitBounds(ring.getBounds(), {padding: [10, 10]});
-  }
-  return list;
+const tipHtml = e => `<b>${esc(e.n)}</b><br>Grade ${GR[e.g]} · ${e.walk} min walk<br>${e.nv} inspections, ${e.nf + e.nc} failed${e.top >= 0 ? `<br>Most found: ${esc(SHORT[TH[e.top]])}` : ""}`;
+
+function setHover(id) {
+  sel.hover = id; const e = id && byId.get(id);
+  if (e) hovRing.setLatLng([e.la, e.lo]).addTo(map); else map.removeLayer(hovRing);
+  A.ring(e); B.ring(e);
+  $$("#panel .spot.hov").forEach(r => r.classList.remove("hov"));
+  if (id) $(`#panel .spot[data-id="${CSS.escape(id)}"]`)?.classList.add("hov");
 }
 
-/* ---------- panel: list or detail ---------- */
-const head = $("#panel .head"), body = $("#panel .body");
-function renderList(list) {
-  const counts = [0, 1, 2].map(t => list.filter(e => e.t === t).length);
-  const sorted = [...list].sort((a, b) => b.t - a.t || b.f3 - a.f3 || a.n.localeCompare(b.n));
-  head.innerHTML = `<b>${list.length.toLocaleString()} places</b> <span class="small">${S.q ? "matching your search" : S.r > 3 ? "in Boston" : "within " + S.r + " mi of campus"}, worst records first</span>
-    <div class="legend" style="margin-top:6px">${[2, 1, 0].map(t => `<span><i class="c" style="background:var(${TIER[t].v})"></i>${counts[t]} · ${TIER[t].n.replace("Foodborne risk on ", "")}</span>`).join("")}</div>`;
-  body.innerHTML = sorted.length ? sorted.slice(0, 300).map(e => `<button class="row" data-id="${esc(e.id)}"><span class="dot" style="background:var(${TIER[e.t].v})"></span>
-    <span><span class="nm" style="display:block">${esc(e.n)}</span><span class="ad" style="display:block">${esc(e.a)}${e.mi != null ? " · " + e.mi + " mi" : ""}</span></span>
-    <span class="ct">${e.f3 ? `<b style="color:var(--ink)">${e.f3}</b> risk visit${e.f3 > 1 ? "s" : ""}` : "clean"}<br>${e.nv} inspections</span></button>`).join("")
-    + (sorted.length > 300 ? `<p class="empty">Showing the first 300. Narrow the distance or search to see more.</p>` : "")
-    : `<p class="empty">No places match. Try a different search, or turn the record filters back on.</p>`;
+/* ---------- linked scatter plots ---------- */
+function Scatter(el, key, opt) {
+  const S = {};
+  S.setup = () => {
+    const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
+    const m = {l: 40, r: 10, t: 10, b: 36};
+    const [xd, yd] = opt.dom();
+    EST.forEach(e => { e[key + "x"] = opt.x(e); e[key + "y"] = opt.y(e); });
+    const x = S.x = d3.scaleLinear(xd, [m.l, W - m.r]).clamp(true), y = S.y = d3.scaleLinear(yd, [H - m.b, m.t]).clamp(true);
+    const svg = d3.select(el).html("").append("svg").attr("width", W).attr("height", H);
+    svg.append("g").attr("class", "ax grid").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(opt.yf).tickSize(-(W - m.l - m.r)));
+    svg.append("g").attr("class", "ax").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6).tickFormat(opt.xf).tickSizeOuter(0));
+    svg.append("text").attr("x", W - m.r).attr("y", H - 4).attr("text-anchor", "end").text(opt.xl + " →");
+    svg.append("text").attr("x", m.l + 6).attr("y", m.t + 10).text("↑ " + opt.yl);
+    S.dots = svg.append("g").selectAll("circle").data(EST, e => e.id).join("circle").attr("r", 3.4)
+      .attr("cx", e => x(e[key + "x"])).attr("cy", e => y(e[key + "y"]));
+    S.rg = svg.append("circle").attr("class", "ring").attr("r", 8).style("display", "none");
+    S.brush = d3.brush().extent([[m.l, m.t], [W - m.r, H - m.b]])
+      .on("start", ev => { if (ev.sourceEvent) S.prev = sel[key]; })
+      .on("brush end", ev => {
+        if (!ev.sourceEvent) return;
+        const s = ev.selection;
+        if (!s) {
+          if (ev.type === "end" && S.hov) { sel[key] = S.prev; S.move(); openSpot(S.hov); return schedule(); }
+          sel[key] = null;
+        } else sel[key] = [[x.invert(s[0][0]), x.invert(s[1][0])], [y.invert(s[1][1]), y.invert(s[0][1])]];
+        L.page = 0; schedule();
+      });
+    S.gb = svg.append("g").attr("class", "brush").call(S.brush);
+    S.move();
+    svg.on("mousemove", ev => {
+      if (!S.del) return;
+      const [mx, my] = d3.pointer(ev), e = S.pts[S.del.find(mx, my)];
+      if (e && Math.hypot(x(e[key + "x"]) - mx, y(e[key + "y"]) - my) < 9) { if (S.hov !== e.id) { S.hov = e.id; setHover(e.id); } showTip(ev, tipHtml(e)); }
+      else if (S.hov) { S.hov = null; setHover(null); hideTip(); }
+    }).on("mouseleave", () => { S.hov = null; setHover(null); hideTip(); });
+    S.bk = null; if (C) S.update();
+  };
+  S.move = () => { if (!S.gb) return; const b = sel[key];
+    S.gb.call(S.brush.move, b ? [[S.x(b[0][0]), S.y(b[1][1])], [S.x(b[0][1]), S.y(b[1][0])]] : null); };
+  S.update = () => {
+    if (!S.dots) return; const any = hasSel(); el.classList.toggle("hassel", any);
+    S.dots.attr("display", e => C.baseSet.has(e.id) ? null : "none").attr("class", e => "d g" + e.g + (!any || C.Pset.has(e.id) ? "" : " off"));
+    const k = F.walk + F.kind + F.q + [...F.grades];
+    if (k !== S.bk) { S.bk = k; S.pts = C.base; S.del = d3.Delaunay.from(S.pts, e => S.x(e[key + "x"]), e => S.y(e[key + "y"])); }
+  };
+  S.ring = e => { if (!S.rg) return; if (e && C.baseSet.has(e.id)) S.rg.style("display", null).attr("cx", S.x(e[key + "x"])).attr("cy", S.y(e[key + "y"])); else S.rg.style("display", "none"); };
+  new ResizeObserver(() => S.setup()).observe(el);
+  return S;
 }
-body.addEventListener("click", ev => { const b = ev.target.closest(".row"); if (b) select(b.dataset.id); });
+const A = Scatter($("#scA"), "a", {
+  dom: () => [[0, F.walk], [0, VMAX]], x: e => e.mi * 20 + e.j[0] * .25, y: e => Math.min(e.vpi, VMAX) + e.j[1] * .08,
+  xf: d => d + " min", yf: d3.format("~d"), xl: "Walk from campus", yl: "Violations per inspection"});
+const B = Scatter($("#scB"), "b", {
+  dom: () => [[0, NMAX], [0, 1]], x: e => Math.min(e.nv, NMAX) + e.j[0] * .7, y: e => e.fr + e.j[1] * .025,
+  xf: d3.format("~d"), yf: d3.format(".0%"), xl: "Inspections in 3 years", yl: "Share failed"});
 
-function select(id, scroll) {
+/* ---------- list panel (paged) ---------- */
+const panelEl = $("#panel");
+function sorted(list) {
+  const s = L.sort, r = [...list];
+  if (s === "best") r.sort((a, b) => a.g - b.g || a.vpi - b.vpi || b.nv - a.nv || a.walk - b.walk);
+  else if (s === "close") r.sort((a, b) => a.mi - b.mi || a.g - b.g);
+  else r.sort((a, b) => b.last.d.localeCompare(a.last.d) || a.g - b.g);
+  return r;
+}
+function panel() {
+  if (L.open) return;
+  const list = sorted(C.P), n = list.length, pages = Math.max(1, Math.ceil(n / L.per));
+  L.page = Math.min(L.page, pages - 1);
+  const rows = list.slice(L.page * L.per, (L.page + 1) * L.per);
+  const title = hasSel() ? `${n} of your picks` : `${n} spots`;
+  const nums = [];
+  for (let i = 0; i < pages; i++) if (i === 0 || i === pages - 1 || Math.abs(i - L.page) <= 1) nums.push(i); else if (nums[nums.length - 1] !== -1) nums.push(-1);
+  panelEl.innerHTML = `<div class="phead"><h2>${title}</h2>
+      <label class="mono">Sort <select id="sortSel"><option value="best">Best record</option><option value="close">Closest</option><option value="recent">Latest inspection</option></select></label></div>
+    <div class="pbody">${rows.length ? rows.map(e => `<button class="spot" data-id="${esc(e.id)}">
+      <span class="gr g${e.g}">${GR[e.g]}</span>
+      <span><b>${esc(e.n)}</b><span class="m">${e.kind ? esc(e.kind) + " · " : ""}${e.walk} min walk · ${esc(e.a)}</span>
+        <span class="m">Last inspected ${fdate(e.last.d)}: <span style="color:${OUTC[e.last.o]};font-weight:600">${OUT[e.last.o].toLowerCase()}</span>${sel.reason != null ? ` · ${SHORT[TH[sel.reason]].toLowerCase()} on ${e.tc[sel.reason]} visit${e.tc[sel.reason] > 1 ? "s" : ""}` : ""}</span></span>
+      <span class="side"><b>${e.vpi.toFixed(1)}</b><br>violations<br>per visit</span></button>`).join("")
+      : `<p class="none">Nothing here. Try a longer walk, another craving, or clear your picks.</p>`}</div>
+    <div class="pager"><span class="mono">${n ? `${L.page * L.per + 1}–${Math.min(n, (L.page + 1) * L.per)} of ${n}` : "0"}</span>
+      <div class="nums"><button data-p="${L.page - 1}" ${L.page ? "" : "disabled"} aria-label="Previous page">‹</button>${nums.map(i => i < 0 ? `<span class="gap">…</span>` : `<button data-p="${i}" aria-current="${i === L.page}">${i + 1}</button>`).join("")}<button data-p="${L.page + 1}" ${L.page < pages - 1 ? "" : "disabled"} aria-label="Next page">›</button></div></div>`;
+  $("#sortSel").value = L.sort;
+}
+panelEl.addEventListener("change", ev => { if (ev.target.id === "sortSel") { L.sort = ev.target.value; L.page = 0; panel(); } });
+panelEl.addEventListener("click", ev => {
+  const p = ev.target.closest("button[data-p]"); if (p && !p.disabled) { L.page = +p.dataset.p; panel(); return; }
+  const s = ev.target.closest(".spot"); if (s) return openSpot(s.dataset.id);
+  if (ev.target.closest(".back")) closeSpot();
+});
+panelEl.addEventListener("mouseover", ev => { const s = ev.target.closest(".spot"); if (s && s.dataset.id !== sel.hover) setHover(s.dataset.id); });
+panelEl.addEventListener("mouseleave", () => setHover(null));
+
+function closeSpot() { L.open = null; map.removeLayer(openRing); panel(); }
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && L.open) closeSpot(); });
+function openSpot(id) {
   const e = byId.get(id); if (!e) return;
-  S.sel = id;
-  if (e.la != null) { selRing.setLatLng([e.la, e.lo]).addTo(map); if (!map.getBounds().contains([e.la, e.lo]) || scroll) map.setView([e.la, e.lo], Math.max(map.getZoom(), 16)); }
-  if (scroll) $("#map").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
-  const fr = e.nv ? e.nf / e.nv : 0;
-  head.innerHTML = `<button class="back" id="back">← Back to list</button>
-    <h3 style="font-size:22px;margin-top:4px">${esc(e.n)}</h3>
-    <div class="small">${esc(e.a)}, ${esc(e.z)} · ${esc(D.meta.cats[e.c] || e.c)}${e.mi != null ? " · " + e.mi + " mi from campus" : ""}</div>
-    <div style="margin-top:8px"><span class="badge" style="color:var(${TIER[e.t].v})"><span class="dot" style="background:var(${TIER[e.t].v});box-shadow:none"></span>${TIER[e.t].n}</span></div>
-    <div class="kv"><div><b>${e.nv}</b><span>inspections</span></div><div><b>${e.nf}</b><span>failed (${pct(fr)})</span></div>
-    <div><b style="color:${e.f3 ? "var(--t2)" : "inherit"}">${e.f3}</b><span>with foodborne-illness risk</span></div><div><b>${e.nc}</b><span>closures or suspensions</span></div></div>`;
-  $("#back").onclick = () => { S.sel = null; map.removeLayer(selRing); renderList(filtered()); };
-  const visits = [...e.h].reverse();
-  const kd = D.keys;
-  body.innerHTML = `<div style="padding:12px 16px 4px"><div class="legend"><span><i style="background:var(--s3)"></i>Foodborne-illness risk</span><span><i style="background:var(--s2)"></i>Critical</span><span><i style="background:var(--s1)"></i>Minor</span></div>
-    <div class="fig" id="hist" style="height:150px;margin-top:6px"></div><p class="small" style="margin:4px 0 0">Violations cited at each inspection, past 3 years. Dashed line = closure.</p></div>`
-    + visits.map((v, i) => {
-      const tot = v.s[0] + v.s[1] + v.s[2];
-      const items = (v.v || []).map(x => { const k = kd[x[0]]; return `<li><span class="sev" style="background:var(--s${k.s})" title="${SEVN[k.s]}"></span>${esc(k.d)} <span class="small">(${SEVN[k.s]}, code ${esc(k.k)})</span>${x[1] ? `<q>${esc(x[1])}</q>` : ""}</li>`; }).join("");
-      return `<details class="visit"${i === 0 ? " open" : ""}><summary><b>${fdate(v.d)}</b><span class="badge" style="color:${v.o === "C" ? "var(--t2)" : v.o === "F" ? "var(--t1)" : "var(--ink2)"}">${OUT[v.o]}</span>
-        <span class="small">${tot ? [v.s[2] && `${v.s[2]} foodborne-risk`, v.s[1] && `${v.s[1]} critical`, v.s[0] && `${v.s[0]} minor`].filter(Boolean).join(", ") : "no violations cited"}</span></summary>
-        ${items ? `<ul>${items}</ul>` : ""}</details>`;
-    }).join("") + (e.mi == null || e.mi > D.meta.detailRadius ? `<p class="empty">Inspector notes are included for places within ${D.meta.detailRadius} mi of campus.</p>` : "");
+  L.open = id; hideTip();
+  openRing.setLatLng([e.la, e.lo]).addTo(map);
+  if (!map.getBounds().contains([e.la, e.lo])) map.panTo([e.la, e.lo]);
+  const order = TH.map((t, i) => i).filter(i => e.tc[i]).sort((a, b) => e.tc[b] - e.tc[a]), wmax = Math.max(1, ...e.tc);
+  panelEl.innerHTML = `<div class="phead" style="display:block"><button class="back">← Back to list</button>
+      <div class="dtop"><span class="gr lg g${e.g}">${GR[e.g]}</span><div><h3>${esc(e.n)}</h3>
+      <div class="m" style="color:var(--ink2);font-size:14px;margin-top:4px">${esc(e.a)}${e.kind ? " · " + esc(e.kind) : ""} · ${e.walk} min walk</div></div></div></div>
+    <div class="pbody">
+      <div class="stats4"><div><b>${e.nv}</b><span>inspections</span></div><div><b>${e.nf + e.nc}</b><span>failed</span></div>
+        <div><b style="color:${e.f3 ? "var(--gC)" : "inherit"}">${e.f3}</b><span>with food-poisoning risk</span></div><div><b>${e.nc}</b><span>closures</span></div></div>
+      <div class="sect"><h4>What inspectors keep finding</h4>${order.length ? order.map(i => `<div class="why"><span>${esc(SHORT[TH[i]])}</span><div class="b" style="width:${e.tc[i] / wmax * 100}%"></div><span class="c">${e.tc[i]}×</span></div>`).join("") : `<p style="color:var(--ink2);margin:0">Nothing cited in 3 years. Nice.</p>`}</div>
+      <div class="sect"><h4>Every inspection</h4><div class="fig" id="hist" style="height:110px"></div>
+        <div class="key"><span><i style="background:var(--gC)"></i>Food-poisoning risk</span><span><i style="background:var(--gB)"></i>Critical</span><span><i style="background:var(--tan)"></i>Minor</span></div></div>
+      ${[...e.h].reverse().map((v, i) => { const tot = v.s[0] + v.s[1] + v.s[2];
+        const items = (v.v || []).map(x => { const k = D.keys[x[0]]; return `<li><span class="sev" style="background:${["", "var(--tan)", "var(--gB)", "var(--gC)"][k.s]}"></span>${esc(k.d)} <span style="color:var(--ink2)">(${SEVN[k.s]})</span>${x[1] ? `<q>${esc(x[1])}</q>` : ""}</li>`; }).join("");
+        return `<details class="visit"${i === 0 ? " open" : ""}><summary><b>${fdate(v.d)}</b><span class="res" style="color:${OUTC[v.o]}">${OUT[v.o]}</span><span style="color:var(--ink2)">${tot ? tot + " violation" + (tot > 1 ? "s" : "") : "nothing cited"}</span></summary>${items ? `<ul>${items}</ul>` : ""}</details>`; }).join("")}
+    </div>`;
   drawHist(e);
-  body.scrollTop = 0;
 }
-
-let histRO = null;
 function drawHist(e) {
-  const box = $("#hist"); if (histRO) histRO.disconnect();
-  const t0 = pdate(D.meta.from).getTime(), t1 = pdate(D.meta.through).getTime();
-  const draw = () => {
-    const W = box.clientWidth, H = box.clientHeight, m = {l: 26, r: 8, t: 8, b: 22};
-    const iw = W - m.l - m.r, ih = H - m.t - m.b;
-    const ymax = Math.max(4, ...e.h.map(v => v.s[0] + v.s[1] + v.s[2]));
-    const x = d => m.l + (pdate(d).getTime() - t0) / (t1 - t0) * iw, y = n => m.t + ih - n / ymax * ih;
-    const years = []; for (let yr = pdate(D.meta.from).getFullYear() + 1; yr <= pdate(D.meta.through).getFullYear(); yr++) years.push(yr);
-    let s = `<line x1="${m.l}" x2="${W - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`;
-    s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(ymax)}" y2="${y(ymax)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${y(ymax) + 4}" text-anchor="end">${ymax}</text><text x="${m.l - 6}" y="${y(0) + 4}" text-anchor="end">0</text>`;
-    years.forEach(yr => { const xx = x(`${yr}-01-01`); s += `<line x1="${xx}" x2="${xx}" y1="${y(0)}" y2="${y(0) + 4}" stroke="var(--axis)"/><text x="${xx}" y="${H - 6}" text-anchor="middle">${yr}</text>`; });
-    e.h.forEach((v, i) => {
-      const xx = x(v.d) - 3; let base = 0;
-      if (v.o === "C") s += `<line x1="${xx + 3}" x2="${xx + 3}" y1="${m.t}" y2="${y(0)}" stroke="var(--t2)" stroke-dasharray="3 3"/>`;
-      [0, 1, 2].forEach(k => { const n = v.s[k]; if (!n) return; s += `<rect x="${xx}" y="${y(base + n) + 1}" width="6" height="${Math.max(0, y(base) - y(base + n) - 1)}" fill="var(--s${k + 1})" rx="1"/>`; base += n; });
-      if (!base) s += `<circle cx="${xx + 3}" cy="${y(0) - 3}" r="2.5" fill="var(--ink2)"/>`;
-      s += `<rect class="hit" data-i="${i}" x="${xx - 4}" y="${m.t}" width="14" height="${ih}" fill="transparent"/>`;
-    });
-    box.innerHTML = `<svg role="img" aria-label="Violations per inspection over time">${s}</svg>`;
+  const box = $("#hist"), W = box.clientWidth, H = box.clientHeight, m = {l: 22, r: 4, t: 4, b: 18};
+  const t0 = pdate(D.meta.from), t1 = pdate(D.meta.through);
+  const x = d3.scaleTime([t0, t1], [m.l, W - m.r]), ymax = Math.max(4, ...e.h.map(v => v.s[0] + v.s[1] + v.s[2])), y = d3.scaleLinear([0, ymax], [H - m.b, m.t]);
+  const svg = d3.select(box).append("svg").attr("width", W).attr("height", H);
+  svg.append("g").attr("class", "ax").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(d3.timeYear).tickFormat(d3.timeFormat("%Y")).tickSizeOuter(0));
+  svg.append("g").attr("class", "ax").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(2).tickSizeOuter(0));
+  const col = ["var(--tan)", "var(--gB)", "var(--gC)"];
+  e.h.forEach(v => { let b = 0; const xx = x(pdate(v.d)) - 3;
+    [0, 1, 2].forEach(k => { const n = v.s[k]; if (!n) return; svg.append("rect").attr("x", xx).attr("width", 6).attr("y", y(b + n)).attr("height", y(b) - y(b + n)).attr("fill", col[k]).attr("stroke", "var(--card)").attr("stroke-width", .5); b += n; });
+    if (!b) svg.append("circle").attr("cx", xx + 3).attr("cy", y(0) - 3).attr("r", 2.5).attr("fill", "var(--gA)"); });
+}
+
+/* ---------- compare + reasons ---------- */
+function compareBox() {
+  const p = C.pa, b = C.ba, any = hasSel();
+  $("#cmpS").innerHTML = any ? `${p.n} picked out of ${b.n} spots in range.` : `Nothing picked yet. Drag a box on one of the charts.`;
+  const rows = [
+    ["Grade A", p.n ? p.A / p.n : NaN, b.n ? b.A / b.n : NaN, 1, pct],
+    ["Violations per inspection", p.n ? p.v / p.n : NaN, b.n ? b.v / b.n : NaN, VMAX, v => isFinite(v) ? v.toFixed(1) : "–"],
+    ["Inspections failed", p.nv ? p.nf / p.nv : NaN, b.nv ? b.nf / b.nv : NaN, 1, pct],
+    ["Walk", p.n ? p.w / p.n : NaN, b.n ? b.w / b.n : NaN, 30, v => isFinite(v) ? Math.round(v) + " min" : "–"]];
+  $("#vs").innerHTML = rows.map(([l, pv, bv, mx, f]) => `<div class="vrow"><span>${l}</span><span class="v"><b>${any ? f(pv) : "–"}</b> vs ${f(bv)}</span>
+    <div class="vbars"><span class="p" style="width:${any && isFinite(pv) ? Math.min(100, pv / mx * 100) : 0}%"></span><span class="a" style="width:${isFinite(bv) ? Math.min(100, bv / mx * 100) : 0}%"></span></div></div>`).join("");
+}
+function reasons() {
+  const p = C.pa, b = C.ba;
+  const rows = TH.map((t, i) => ({i, t, p: p.nv ? p.th[i] / p.nv : 0, b: b.nv ? b.th[i] / b.nv : 0})).sort((x, y) => y.b - x.b);
+  const mx = Math.max(.05, ...rows.flatMap(r => [r.p, r.b])) * 1.05;
+  $("#reasons").innerHTML = rows.map(r => `<button class="rrow" data-t="${r.i}" aria-pressed="${sel.reason === r.i}">
+    <span class="n">${esc(SHORT[r.t])}<small>${esc(EX[r.t])}</small></span><span class="v">${pct(r.p)}</span>
+    <span class="t"><span class="p" style="width:${r.p / mx * 100}%"></span><span class="a" style="left:${r.b / mx * 100}%"></span></span></button>`).join("");
+}
+$("#reasons").addEventListener("click", ev => { const r = ev.target.closest(".rrow"); if (!r) return; const t = +r.dataset.t; sel.reason = sel.reason === t ? null : t; L.page = 0; schedule(); });
+function picks() {
+  const c = [];
+  if (sel.a) c.push(`<button class="pchip" data-c="a">Close vs. clean box<i>×</i></button>`);
+  if (sel.b) c.push(`<button class="pchip" data-c="b">Track record box<i>×</i></button>`);
+  if (sel.reason != null) c.push(`<button class="pchip" data-c="r">Found: ${esc(SHORT[TH[sel.reason]])}<i>×</i></button>`);
+  $("#picks").innerHTML = c.length ? `<span>Showing your picks:</span>${c.join("")}${c.length > 1 ? `<button class="pchip plain" data-c="all">Clear all</button>` : ""}`
+    : `<span>Tip: scroll down to <a href="#compare">Drag to compare</a> and pick spots on a chart.</span>`;
+}
+$("#picks").addEventListener("click", ev => { const b = ev.target.closest(".pchip"); if (!b) return; const c = b.dataset.c;
+  if (c === "a" || c === "all") { sel.a = null; A.move(); } if (c === "b" || c === "all") { sel.b = null; B.move(); } if (c === "r" || c === "all") sel.reason = null;
+  L.page = 0; schedule(); });
+
+/* ---------- filters ---------- */
+$("#kinds").innerHTML = [["all", "Anything"], ...KINDS.map(([k, n]) => [k, n]), ["grocery", "Grocery"]].map(([k, n]) => `<button class="kind" data-k="${k}" aria-pressed="${k === "all"}">${n}</button>`).join("");
+$("#kinds").addEventListener("click", ev => { const b = ev.target.closest(".kind"); if (!b) return; F.kind = b.dataset.k;
+  $$("#kinds .kind").forEach(x => x.setAttribute("aria-pressed", x === b)); L.page = 0; closeIfHidden(); schedule(); });
+$("#walkSeg").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; F.walk = +b.dataset.w;
+  $$("#walkSeg button").forEach(x => x.setAttribute("aria-pressed", x === b)); L.page = 0; A.setup(); schedule(); });
+$("#gradeSeg").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; const g = +b.dataset.g;
+  F.grades.has(g) ? F.grades.delete(g) : F.grades.add(g); if (!F.grades.size) F.grades.add(g);
+  $$("#gradeSeg button").forEach(x => x.setAttribute("aria-pressed", F.grades.has(+x.dataset.g))); L.page = 0; schedule(); });
+let qT; $("#q").addEventListener("input", ev => { clearTimeout(qT); qT = setTimeout(() => { F.q = ev.target.value; L.page = 0; schedule(); }, 180); });
+function closeIfHidden() { if (L.open && !inBase(byId.get(L.open))) closeSpot(); }
+
+/* ---------- about: trend ---------- */
+(function trend(box, data) {
+  const draw = () => { const W = box.clientWidth, H = box.clientHeight; if (!W) return;
+    const m = {l: 34, r: 40, t: 8, b: 22}, x = d3.scaleLinear(d3.extent(data, d => d.year), [m.l, W - m.r]), y = d3.scaleLinear([.3, .6], [H - m.b, m.t]);
+    const svg = d3.select(box).html("").append("svg").attr("width", W).attr("height", H);
+    svg.append("g").attr("class", "ax grid").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(3).tickFormat(d3.format(".0%")).tickSize(-(W - m.l - m.r)));
+    svg.append("g").attr("class", "ax").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? 4 : 8).tickFormat(d3.format("d")).tickSizeOuter(0));
+    [["boston", "var(--ink)"], ["campus", "var(--gC)"]].forEach(([k, c]) => {
+      svg.append("path").attr("d", d3.line(d => x(d.year), d => y(d[k]))(data)).attr("fill", "none").attr("stroke", c).attr("stroke-width", 2.5);
+      const l = data[data.length - 1]; svg.append("text").attr("x", x(l.year) + 6).attr("y", y(l[k]) + 4).style("fill", c).style("font-weight", 500).text(pct(l[k])); });
   };
-  histRO = new ResizeObserver(draw); histRO.observe(box);
-  box.onmousemove = ev => { const r = ev.target.closest(".hit"); if (!r) return hideTip(); const v = e.h[+r.dataset.i];
-    showTip(ev, `<b>${fdate(v.d)}</b> · ${OUT[v.o]}<br>${v.s[2]} foodborne-risk · ${v.s[1]} critical · ${v.s[0]} minor`); };
-  box.onmouseleave = hideTip;
-}
+  new ResizeObserver(draw).observe(box);
+})($("#trendA"), D.trend);
 
-/* ---------- controls ---------- */
-function tierChips() {
-  $("#tierChips").innerHTML = [2, 1, 0].map(t => `<button class="chip" data-t="${t}" aria-pressed="${S.tiers.has(t)}"><span class="dot" style="background:var(${TIER[t].v})"></span>${TIER[t].n}</button>`).join("");
+/* ---------- tabs ---------- */
+function route() {
+  const about = location.hash === "#about";
+  $("#find").hidden = about; $("#about").hidden = !about;
+  $("#tabF").setAttribute("aria-current", about ? "false" : "page"); $("#tabA").setAttribute("aria-current", about ? "page" : "false");
+  if (!about) setTimeout(() => map.invalidateSize(), 0);
+  if (location.hash !== "#compare") scrollTo(0, 0);
 }
-$("#tierChips").addEventListener("click", ev => { const b = ev.target.closest(".chip"); if (!b) return; const t = +b.dataset.t;
-  S.tiers.has(t) ? S.tiers.delete(t) : S.tiers.add(t); tierChips(); update(false); });
-$("#radSeg").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; S.r = +b.dataset.r;
-  $$("#radSeg button").forEach(x => x.setAttribute("aria-pressed", x === b)); update(true); });
-$("#cat").addEventListener("change", ev => { S.cat = ev.target.value; update(false); });
-let qT; $("#q").addEventListener("input", ev => { clearTimeout(qT); qT = setTimeout(() => { S.q = ev.target.value; update(true); }, 180); });
-function update(fit) { const list = renderMap(fit); if (S.sel) { S.sel = null; map.removeLayer(selRing); } renderList(list); }
+addEventListener("hashchange", route);
 
-/* ---------- T1 ranking ---------- */
-const R = {r: 1, sort: "f3"};
-function renderRepeat() {
-  const pool = EST.filter(e => e.mi != null && e.mi <= R.r && FOOD.has(e.c) && e.nv >= 4).map(e => ({...e, fr: e.nf / e.nv}));
-  pool.sort((a, b) => R.sort === "f3" ? (b.f3 - a.f3 || b.fr - a.fr) : (b.fr - a.fr || b.f3 - a.f3));
-  const top = pool.slice(0, 15), max = R.sort === "f3" ? Math.max(...top.map(e => e.f3), 1) : 1;
-  const nRep = pool.filter(e => e.t === 2).length;
-  $("#repTitle").textContent = `${nRep} of ${pool.length} regularly inspected restaurants within ${R.r === .5 ? "½" : R.r === 1.5 ? "1½" : R.r} mile${R.r > 1 ? "s" : ""} had foodborne-illness risks cited on 2+ visits. These had the most.`;
-  $("#repBars").innerHTML = top.map((e, i) => {
-    const val = R.sort === "f3" ? e.f3 : e.fr;
-    return `<div class="bar"><span class="rk">${i + 1}</span><button data-id="${esc(e.id)}" title="${esc(e.n)}, ${esc(e.a)}">${esc(e.n)}</button>
-      <div class="trk"><div class="fill" style="width:${(val / max * 100).toFixed(1)}%;${R.sort === "fr" ? "background:var(--t1)" : ""}"></div></div>
-      <span class="v">${R.sort === "f3" ? `<b>${e.f3}</b> of ${e.nv} visits` : `<b>${pct(e.fr)}</b> failed (${e.nf}/${e.nv})`}${e.nc ? ` · ${e.nc} closure${e.nc > 1 ? "s" : ""}` : ""}</span></div>`;
-  }).join("") + `<p class="small">Click a name to open its full record on the map. ${esc(R.sort === "f3" ? "Bar = inspections that cited at least one foodborne-illness-risk violation." : "Bar = share of all inspections that ended in a fail.")}</p>`;
-}
-$("#repBars").addEventListener("click", ev => { const b = ev.target.closest("button[data-id]"); if (!b) return;
-  const e = byId.get(b.dataset.id); S.q = ""; $("#q").value = ""; S.tiers = new Set([0, 1, 2]); tierChips(); S.cat = "all"; $("#cat").value = "all";
-  if (e.mi > S.r) { S.r = e.mi <= 1.5 ? 1.5 : 99; $$("#radSeg button").forEach(x => x.setAttribute("aria-pressed", +x.dataset.r === S.r)); }
-  update(true); select(e.id, true); });
-$("#repRad").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; R.r = +b.dataset.r;
-  $$("#repRad button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderRepeat(); });
-$("#repSort").addEventListener("change", ev => { R.sort = ev.target.value; renderRepeat(); });
-
-/* ---------- T2 violations by area ---------- */
-const areaSel = $("#area");
-areaSel.innerHTML = Object.entries(D.areas).filter(([k]) => k !== "boston").map(([k, a]) => `<option value="${esc(k)}">${esc(a.label)}</option>`).join("");
-function dumbbell(rows, el) {
-  const max = Math.max(.05, ...rows.flatMap(r => [r.a, r.b]));
-  const top = Math.ceil(max * 10 + .001) / 10, step = top > .4 ? .2 : .1;
-  const ticks = []; for (let t = 0; t <= top + 1e-9; t += step) ticks.push(t);
-  const X = v => (v / top * 100).toFixed(2) + "%";
-  el.innerHTML = `<div class="axisrow"><span></span><div class="ticks">${ticks.map(t => `<span style="left:${X(t)}">${pct(t)}</span>`).join("")}</div><span></span></div>`
-    + rows.map(r => { const lo = Math.min(r.a, r.b), hi = Math.max(r.a, r.b), d = (r.a - r.b) * 100;
-      return `<div class="drow" data-tip="${esc(r.tip)}"><span class="nm">${r.label}</span><div class="trk">
-        <div class="ln" style="left:${X(lo)};width:calc(${X(hi)} - ${X(lo)})"></div>
-        <div class="pt" style="left:${X(r.b)};background:var(--city)"></div><div class="pt" style="left:${X(r.a)};background:var(--area)"></div></div>
-        <span class="val"><b>${pct(r.a)}</b> · ${d >= 0 ? "+" : "−"}${Math.abs(d).toFixed(0)} pts</span></div>`; }).join("");
-}
-function renderViol() {
-  const ak = areaSel.value, A = D.areas[ak], B = D.areas.boston, ms = +$("#sevSel").value;
-  $("#areaLbl").textContent = A.label;
-  const th = D.meta.themes.filter(t => t !== "Other").map(t => {
-    const a = (A.t[ms][t] || 0) / A.n, b = (B.t[ms][t] || 0) / B.n;
-    return {t, a, b, label: esc(t), tip: `<b>${esc(t)}</b><br>${esc(A.label)}: ${pct(a, 1)} of ${A.n.toLocaleString()} inspections<br>All of Boston: ${pct(b, 1)}`};
-  }).filter(r => r.a + r.b > 0).sort((x, y) => y.a - x.a);
-  dumbbell(th, $("#themes"));
-  const sp = Object.entries(A.c).map(([k, n]) => ({k: +k, a: n / A.n, b: (B.c[k] || 0) / B.n})).filter(r => D.keys[r.k].s >= ms)
-    .sort((x, y) => y.a - x.a).slice(0, 10).map(r => { const k = D.keys[r.k];
-      return {...r, label: `<span class="sev" style="background:var(--s${k.s})"></span>${esc(k.d)}`,
-        tip: `<b>${esc(k.d)}</b><br>${SEVN[k.s]} · code ${esc(k.k)} · ${esc(k.t)}<br>${esc(A.label)}: ${pct(r.a, 1)}<br>All of Boston: ${pct(r.b, 1)}`}; });
-  dumbbell(sp, $("#specific"));
-  const big = [...th].sort((x, y) => (y.a - y.b) - (x.a - x.b))[0];
-  const areaName = ak === "campus" ? "Near campus" : "In " + A.label.replace(/\s*\(\d+\)$/, "");
-  $("#vTitle").textContent = big && big.a - big.b > .005
-    ? `${areaName}, ${big.t.toLowerCase()} problems are cited ${((big.a - big.b) * 100).toFixed(0)} points more often than across Boston`
-    : `${areaName}, inspectors cite most problems at or below the Boston rate`;
-}
-areaSel.addEventListener("change", renderViol); $("#sevSel").addEventListener("change", renderViol);
-$$(".dumb").forEach(el => { el.addEventListener("mousemove", ev => { const r = ev.target.closest(".drow"); r ? showTip(ev, r.dataset.tip) : hideTip(); }); el.addEventListener("mouseleave", hideTip); });
-
-/* ---------- T3 trend ---------- */
-function lineChart(box, data, opts) {
-  const draw = () => {
-    const W = box.clientWidth, H = box.clientHeight, narrow = W < 460, m = {l: 40, r: narrow ? 58 : 96, t: 14, b: 26}, every = Math.ceil(data.length * 44 / Math.max(1, W - 136));
-    const iw = W - m.l - m.r, ih = H - m.t - m.b, y0 = opts.y0, y1 = opts.y1;
-    const x = yr => m.l + (yr - data[0].year) / (data[data.length - 1].year - data[0].year) * iw, y = v => m.t + ih - (v - y0) / (y1 - y0) * ih;
-    let s = "";
-    for (let v = y0; v <= y1 + 1e-9; v += opts.step) s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === y0 ? "var(--axis)" : "var(--line)"}"/><text x="${m.l - 6}" y="${y(v) + 4}" text-anchor="end">${pct(v)}</text>`;
-    data.forEach((d, i) => { if (i % every && i !== data.length - 1) return; if (i !== data.length - 1 && data.length - 1 - i < every) return; s += `<text x="${x(d.year)}" y="${H - 6}" text-anchor="middle">${narrow ? "’" + String(d.year).slice(2) : d.year}</text>`; });
-    (opts.notes || []).forEach(n => { const xx = x(n.year); s += `<line x1="${xx}" x2="${xx}" y1="${m.t}" y2="${y(y0)}" stroke="var(--axis)" stroke-dasharray="3 3"/><text class="lbl" x="${xx + 4}" y="${m.t + 10 + (n.dy || 0)}">${esc(n.text)}</text>`; });
-    [["boston", "--city", "All of Boston"], ["campus", "--area", "Near campus"]].forEach(([k, c, lab]) => {
-      s += `<path d="${data.map((d, i) => (i ? "L" : "M") + x(d.year).toFixed(1) + "," + y(d[k]).toFixed(1)).join("")}" fill="none" stroke="var(${c})" stroke-width="2.5" stroke-linejoin="round"/>`;
-      const L_ = data[data.length - 1]; s += `<circle cx="${x(L_.year)}" cy="${y(L_[k])}" r="4" fill="var(${c})" stroke="var(--bg)" stroke-width="2"/>`;
-      const other = k === "campus" ? L_.boston : L_.campus, off = Math.abs(y(L_[k]) - y(other)) < 16 ? (L_[k] > other ? -7 : 9) : 0;
-      s += `<text class="lbl" x="${x(L_.year) + 8}" y="${y(L_[k]) + 4 + off}" style="fill:var(--ink);font-weight:600">${pct(L_[k])}${narrow ? "" : " " + lab}</text>`;
-    });
-    s += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${y(y0)}" stroke="var(--ink2)" opacity="0"/><rect class="ov" x="${m.l}" y="${m.t}" width="${iw}" height="${ih}" fill="transparent"/>`;
-    box.innerHTML = `<svg role="img" aria-label="${esc(opts.aria)}">${s}</svg>`;
-    const svg = box.firstChild, xh = svg.querySelector(".xh");
-    svg.querySelector(".ov").onmousemove = ev => { const r = svg.getBoundingClientRect(), px = ev.clientX - r.left;
-      const d = data.reduce((a, b) => Math.abs(x(b.year) - px) < Math.abs(x(a.year) - px) ? b : a); xh.setAttribute("x1", x(d.year)); xh.setAttribute("x2", x(d.year)); xh.setAttribute("opacity", .5);
-      showTip(ev, `<b>${d.year}${d.year === data[data.length - 1].year ? " (through " + thru + ")" : ""}</b><br>Near campus: ${pct(d.campus, 1)}${d.nCampus ? ` of ${d.nCampus.toLocaleString()}` : ""}<br>All of Boston: ${pct(d.boston, 1)}${d.nBoston ? ` of ${d.nBoston.toLocaleString()}` : ""}`); };
-    svg.querySelector(".ov").onmouseleave = () => { xh.setAttribute("opacity", 0); hideTip(); };
-  };
-  const ro = new ResizeObserver(draw); ro.observe(box);
-}
-{
-  const tr = D.trend;
-  lineChart($("#trendA"), tr, {y0: .3, y1: .6, step: .1, aria: "Fail rate by year, near campus vs Boston",
-    notes: [{year: 2019, text: "New food code"}, {year: 2020, text: "COVID-19", dy: 16}]});
-  lineChart($("#trendB"), D.fbiTrend, {y0: 0, y1: .25, step: .05, aria: "Share of inspections citing a foodborne-illness risk, by year"});
-  const since = tr.filter(d => d.year >= 2022), allAbove = since.every(d => d.campus > d.boston);
-  if (!allAbove) $("#tTitle").textContent = "How near-campus inspection results compare with Boston over time";
-  const fb = new Map(D.fbiTrend.map(d => [d.year, d]));
-  $("#trendTbl").innerHTML = `<thead><tr><th>Year</th><th class="n">Failed, near campus</th><th class="n">Failed, Boston</th><th class="n">Foodborne risk, near campus</th><th class="n">Foodborne risk, Boston</th><th class="n">Inspections near campus</th></tr></thead><tbody>`
-    + [...tr].reverse().map(d => `<tr><td>${d.year}</td><td class="n">${pct(d.campus, 1)}</td><td class="n">${pct(d.boston, 1)}</td><td class="n">${fb.has(d.year) ? pct(fb.get(d.year).campus, 1) : "–"}</td><td class="n">${fb.has(d.year) ? pct(fb.get(d.year).boston, 1) : "–"}</td><td class="n">${d.nCampus.toLocaleString()}</td></tr>`).join("") + "</tbody>";
-}
-
-/* ---------- boot ---------- */
-setTiles(); paint(); tierChips(); update(true); renderRepeat(); renderViol();
-const themeObs = new MutationObserver(() => { setTiles(); paint(); }); themeObs.observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { setTiles(); paint(); });
+C = compute(); render(); route();
 }
 </script>
 </body>
