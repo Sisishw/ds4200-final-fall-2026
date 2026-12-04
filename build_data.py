@@ -3,6 +3,8 @@ Build site/data.js (window.DATA = {...}) from the raw Analyze Boston CSVs.
 
 Inputs:  data/food_establishment_inspections.csv
          data/active_food_establishment_licenses.csv
+         data/osm_food_places.json      (OpenStreetMap: cuisine, diet tags, opening hours; see README)
+         data/husky_card_vendors.csv    (Northeastern Husky Card off-campus vendors)
 Output:  site/data.js
 
 Data decisions (also explained on the site's "How this works" tab):
@@ -12,7 +14,10 @@ Data decisions (also explained on the site's "How this works" tab):
   * Severity: *** = Priority (foodborne-illness risk), ** = Priority Foundation, * = Core.
   * Window: the past 3 years, all under the 2019 Massachusetts food code.
   * Only places with an active license, inspected in the window, within RADIUS_MI of campus.
+  * Grade (see grade()): A needs a passed latest inspection, no closures or court hearings,
+    no food-poisoning-risk violation, and at most half of routine inspections failed.
 """
+import difflib
 import json
 import re
 from pathlib import Path
@@ -23,6 +28,9 @@ import pandas as pd
 ROOT = Path(__file__).parent
 INSP = ROOT / "data/food_establishment_inspections.csv"
 LIC = ROOT / "data/active_food_establishment_licenses.csv"
+OSM = ROOT / "data/osm_food_places.json"
+HUSKY = ROOT / "data/husky_card_vendors.csv"
+FOLLOWUP_DAYS = 60        # a visit within this many days of a failed one is a follow-up, not routine
 OUT = ROOT / "site/data.js"
 
 NU = (42.3398, -71.0892)  # Northeastern University, Centennial Common
@@ -45,7 +53,75 @@ def outcome(r):
     if r in ("HE_Pass", "Pass", "PassViol", "NoViol"): return "Pass"
     if r in ("HE_Fail", "HE_FailExt", "HE_FAILNOR", "Fail", "Failed"): return "Fail"
     if r in ("HE_Closure", "HE_VolClos", "HE_TSOP", "Closed"): return "Closure"
-    return "Other"
+    if r == "HE_Hearing": return "Hearing"   # referred to a city court hearing
+    return "Other"                            # filed, not required, out of business, misc
+
+
+def grade(cur, nr, rf, nc, nh, f3):
+    """0 = A, 1 = B, 2 = C, plus the reason shown on the site."""
+    if not nr and not nc and not nh: return 1, "no routine inspection on record yet"
+    if nc: return 2, "closed by the city" if nc == 1 else f"closed by the city {nc} times"
+    if nh: return 2, "sent to a city hearing"
+    if f3 >= 2: return 2, f"food-poisoning risk found on {f3} inspections"
+    if nr >= 3 and rf / nr >= .75: return 2, f"failed {rf} of {nr} routine inspections"
+    if cur == "Fail": return 1, "failed its latest inspection"
+    if f3 == 1: return 1, "food-poisoning risk found once"
+    if nr and rf / nr > .5: return 1, f"failed {rf} of {nr} routine inspections"
+    return 0, ("passed every routine inspection" if not rf else f"failed {rf} of {nr} routine inspections, minor issues, fixed")
+
+
+def norm(s):
+    s = re.sub(r"[^a-z0-9 ]", " ", str(s).lower().replace("&", " and ").replace("'", ""))
+    s = re.sub(r"\b(the|inc|llc|corp|restaurant|cafe|boston|co)\b", " ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def street_key(a):
+    m = re.match(r"\s*(\d+)[A-Za-z\-]*\s+(\w+)", str(a))
+    return f"{m.group(1)} {m.group(2).lower()[:6]}" if m else None
+
+
+def husky_match(husky, name, addr):
+    """Same street, house number within 4 (vendor lists round to the storefront), similar name."""
+    k, n = street_key(addr), norm(name)
+    if not k: return False
+    num, st = k.split()
+    for hk, hn in zip(husky["key"], husky["nm"]):
+        hnum, hst = hk.split()
+        if hst == st and abs(int(hnum) - int(num)) <= 4 and (
+                difflib.SequenceMatcher(None, n, hn).ratio() > .5 or hn.split()[0] in n.split()):
+            return True
+    return False
+
+
+def load_osm():
+    els = json.loads(OSM.read_text())["elements"]
+    out = []
+    for e in els:
+        t = e.get("tags", {})
+        la, lo = (e["lat"], e["lon"]) if "lat" in e else (e["center"]["lat"], e["center"]["lon"])
+        if not t.get("name"): continue
+        out.append({"nm": norm(t["name"]), "la": la, "lo": lo,
+                    "cu": [c.strip() for c in t.get("cuisine", "").split(";") if c.strip()],
+                    "veg": t.get("diet:vegetarian") in ("yes", "only") or t.get("diet:vegan") in ("yes", "only"),
+                    "vgo": t.get("diet:vegan") == "only" or t.get("diet:vegetarian") == "only",
+                    "hal": t.get("diet:halal") in ("yes", "only"),
+                    "hrs": t.get("opening_hours", ""), "web": t.get("website") or t.get("contact:website") or ""})
+    return out
+
+
+def match_osm(osm, name, la, lo):
+    """Best OSM place within 80 m whose name is similar enough; None if no confident match."""
+    best, bs = None, 0
+    n = norm(name)
+    for o in osm:
+        d = np.hypot((o["la"] - la) * 111000, (o["lo"] - lo) * 111000 * np.cos(np.radians(la)))
+        if d > 80: continue
+        r = difflib.SequenceMatcher(None, n, o["nm"]).ratio()
+        if n and o["nm"] and (n in o["nm"] or o["nm"] in n): r = max(r, .85)
+        sc = r - d / 400
+        if r >= (.6 if d > 30 else .5) and sc > bs: best, bs = o, sc
+    return best
 
 
 def clean_desc(s):
@@ -109,7 +185,7 @@ def inspections(df):
 
 def trend(insp):
     """Yearly share of pass/fail decisions that failed: near campus vs. all of Boston."""
-    t = insp[insp["outcome"].isin(["Pass", "Fail", "Closure"]) & (insp["dt"].dt.year >= TREND_START)]
+    t = insp[insp["outcome"].isin(["Pass", "Fail", "Closure", "Hearing"]) & (insp["dt"].dt.year >= TREND_START)]
     bad, near, year = t["outcome"].ne("Pass"), t["mi"] <= NEAR_MI, t["dt"].dt.year
     return [{"year": int(y), "boston": round(bad[g.index].mean(), 4), "campus": round(bad[g.index][near[g.index]].mean(), 4)}
             for y, g in t.groupby(year)]
@@ -141,31 +217,62 @@ def main():
     w = w[w["licenseno"].isin(keep)]
     viol_by = dict(list(cw[cw["licenseno"].isin(keep)].groupby("licenseno")))
 
+    osm = load_osm()
+    husky = pd.read_csv(HUSKY)
+    husky["key"], husky["nm"] = husky["address"].map(street_key), husky["name"].map(norm)
+    n_osm = n_husky = 0
+
     est = []
     for lid, g in w.sort_values("dt").groupby("licenseno"):
         L, vg = last.loc[lid], viol_by.get(lid)
         visits = []
         for r in g.itertuples():
-            v = {"d": r.dt.strftime("%Y-%m-%d"), "o": r.outcome[0], "s": [r.s1, r.s2, r.s3]}
+            v = {"d": r.dt.strftime("%Y-%m-%d"), "o": r.outcome[0], "s": [r.s1, r.s2, r.s3]}  # o: P F C H O
             if vg is not None:
                 rows = vg[vg["dt"] == r.dt].sort_values("sev", ascending=False).drop_duplicates("k")
                 if len(rows):
                     v["v"] = [[int(x.k), short_comment(x.comments)] for x in rows.itertuples()]
             visits.append(v)
+        # Routine vs follow-up: a visit within FOLLOWUP_DAYS of a failed/closed one is the re-check.
+        prev, nr, rf, vr = None, 0, 0, []
+        for r, v in zip(g.itertuples(), visits):
+            if r.outcome not in ("Pass", "Fail", "Closure", "Hearing"): continue
+            fu = prev is not None and prev[0] != "Pass" and (r.dt - prev[1]).days <= FOLLOWUP_DAYS
+            if not fu and r.outcome != "Hearing":
+                nr += 1; rf += r.outcome != "Pass"; vr.append(r.s1 + r.s2 + r.s3); v["r"] = 1
+            prev = (r.outcome, r.dt)
+        decided = g[g["outcome"].isin(["Pass", "Fail", "Closure"])]
+        cur = decided["outcome"].iloc[-1] if len(decided) else "Other"
         f3 = int((g["s3"] > 0).sum())  # inspections with a foodborne-illness-risk violation
-        est.append({
-            "id": lid, "n": title(L["businessname"]), "a": title(L["address"]) if pd.notna(L["address"]) else "",
+        nc, nh = int((g["outcome"] == "Closure").sum()), int((g["outcome"] == "Hearing").sum())
+        tier, why = grade(cur, nr, rf, nc, nh, f3)
+        la, lo = float(L["lat"]), float(L["lon"])
+        o = match_osm(osm, L["businessname"], la, lo)
+        addr = title(L["address"]) if pd.notna(L["address"]) else ""
+        hus = husky_match(husky, L["businessname"], addr)
+        n_osm += o is not None; n_husky += hus
+        e = {
+            "id": lid, "n": title(L["businessname"]), "a": addr,
             "c": L["licensecat"] if pd.notna(L["licensecat"]) else "",
-            "la": round(float(L["lat"]), 5), "lo": round(float(L["lon"]), 5), "mi": round(float(L["mi"]), 2),
-            "nv": len(visits), "nf": int((g["outcome"] == "Fail").sum()), "nc": int((g["outcome"] == "Closure").sum()),
-            "f3": f3, "t": min(f3, 2),  # grade tier: 0 = A, 1 = B, 2+ = C
+            "la": round(la, 5), "lo": round(lo, 5), "mi": round(float(L["mi"]), 2),
+            "nv": len(visits), "nf": int((g["outcome"] == "Fail").sum()), "nc": nc, "nh": nh,
+            "nr": nr, "rf": rf, "vr": round(float(np.mean(vr)), 2) if vr else 0, "cur": cur[0],
+            "f3": f3, "t": tier, "why": why,
             "h": visits,
-        })
-    print("violation types:", len(keymeta), "| establishments:", len(est))
+        }
+        if o:
+            e["cu"] = o["cu"]
+            if o["veg"]: e["veg"] = 2 if o["vgo"] else 1
+            if o["hal"]: e["hal"] = 1
+            if o["hrs"]: e["hrs"] = o["hrs"]
+        if hus: e["hk"] = 1
+        est.append(e)
+    print("violation types:", len(keymeta), "| establishments:", len(est), "| OSM matches:", n_osm, "| Husky Card:", n_husky)
+    print("grades:", pd.Series([e["t"] for e in est]).value_counts().sort_index().to_dict())
 
     data = {
         "meta": {"through": now.strftime("%Y-%m-%d"), "from": win_start.strftime("%Y-%m-%d"), "nu": NU,
-                 "rawRows": int(len(df)), "themes": [t for t, _ in THEMES] + ["Other"]},
+                 "rawRows": int(len(df)), "osmDate": json.loads(OSM.read_text())["osm3s"]["timestamp_osm_base"][:10], "themes": [t for t, _ in THEMES] + ["Other"]},
         "keys": [{"k": k, "d": m.desc, "s": int(m.sev), "t": m.theme} for k, m in keymeta.iterrows()],
         "trend": trend(insp),
         "est": est,

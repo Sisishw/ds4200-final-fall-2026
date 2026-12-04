@@ -6,195 +6,215 @@
 <title>Eat Safe Near Campus</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/leaflet.css">
 <style>
 :root{color-scheme:light;
-  --paper:#f4efe4;--card:#fffdf8;--ink:#1d1b16;--ink2:#6b655a;--rule:#d9d1c1;--tan:#cfc5b2;--fade:#d6cdbb;
-  --gA:#2f8a4c;--gB:#e0a21b;--gC:#d13d2c;--hi:#ffe14d;--blue:#2346d6;
-  --mono:"DM Mono",ui-monospace,Menlo,monospace}
+  --paper:#fbfaf7;--card:#fff;--ink:#222;--ink2:#666;--rule:#e2dfd8;--line:#c9c5bc;--fade:#dcd8cf;--tan:#c9bfa9;
+  --gA:#2e7d4f;--gB:#d9a21b;--gC:#c0392b;--blue:#1f4e9c;--hl:#fff3c4;
+  --serif:"Source Serif 4",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 "Bricolage Grotesque",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
 a{color:var(--blue)}
-h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.02em}
-p{margin:.45em 0;max-width:62ch}
+h1,h2,h3{margin:0;line-height:1.15;font-family:var(--serif);font-weight:600}
+p{margin:.45em 0;max-width:64ch}
 button{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-.wrap{max-width:1320px;margin:0 auto;padding:0 max(2.5vw,14px)}
-.mono{font-family:var(--mono);font-size:12px;letter-spacing:.02em}
-mark{background:var(--hi);color:inherit;padding:0 .15em}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 max(2.5vw,14px)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--ink2)}
 
 /* header */
-header.top{border-bottom:2px solid var(--ink);background:var(--paper);position:sticky;top:0;z-index:1100}
-header.top .wrap{display:flex;align-items:stretch;gap:0 20px;min-height:58px;flex-wrap:wrap}
-.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font-weight:800;font-size:21px;letter-spacing:-.03em;text-decoration:none;color:var(--ink)}
-.logo i{display:inline-grid;place-items:center;width:30px;height:30px;background:var(--gA);color:#fff;font-style:normal;border:2px solid var(--ink);font-size:17px;transform:rotate(-4deg)}
-.logo small{font-weight:500;font-size:15px;color:var(--ink2)}
-.tabs{display:flex}
-.tabs a{display:flex;align-items:center;padding:0 16px;text-decoration:none;color:var(--ink);font-weight:600;border-left:2px solid var(--ink)}
-.tabs a:last-child{border-right:2px solid var(--ink)}
-.tabs a[aria-current=page]{background:var(--ink);color:var(--paper)}
+header.top{border-bottom:1px solid var(--line);background:var(--paper);position:sticky;top:0;z-index:1100}
+header.top .wrap{display:flex;align-items:center;gap:0 20px;min-height:54px;flex-wrap:wrap}
+.brand{margin-right:auto;font-family:var(--serif);font-weight:700;font-size:20px;text-decoration:none;color:var(--ink)}
+.brand span{font-family:"Source Sans 3",sans-serif;font-weight:400;font-size:15px;color:var(--ink2);margin-left:6px}
+.tabs{display:flex;gap:4px}
+.tabs a{padding:6px 12px;text-decoration:none;color:var(--ink2);font-weight:600;border-bottom:2px solid transparent}
+.tabs a[aria-current=page]{color:var(--ink);border-bottom-color:var(--ink)}
 
 /* intro + filters */
-.intro{display:flex;justify-content:space-between;align-items:end;gap:10px 30px;flex-wrap:wrap;padding:26px 0 16px}
-.intro h1{font-size:clamp(30px,4.2vw,52px);font-weight:800;max-width:17ch}
-.intro p{color:var(--ink2);font-size:17px;max-width:44ch;margin:0}
-.filters{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);padding:12px 0}
-.fgroup{display:flex;flex-direction:column;gap:5px}
-.fgroup>span{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
-.seg{display:flex;border:2px solid var(--ink);background:var(--card)}
-.seg button{border:0;border-right:2px solid var(--ink);background:none;padding:0 12px;min-height:36px;cursor:pointer;font-weight:600;font-size:15px}
+.intro{padding:28px 0 14px}
+.intro h1{font-size:clamp(28px,3.6vw,42px);max-width:24ch}
+.intro p{color:var(--ink2);font-size:17px;margin-top:8px}
+.filters{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:end;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0}
+.fgroup{display:flex;flex-direction:column;gap:4px}
+.fgroup>span{font-size:13px;font-weight:600;color:var(--ink2)}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.seg button{border:0;border-right:1px solid var(--line);background:none;padding:0 12px;min-height:34px;cursor:pointer;font-size:15px}
 .seg button:last-child{border-right:0}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 .seg.grades button{display:flex;align-items:center;gap:6px}
-.seg.grades button[aria-pressed=false]{color:var(--ink2);text-decoration:line-through}
+.seg.grades button[aria-pressed=true]{background:#efece5;color:var(--ink)}
+.seg.grades button[aria-pressed=false] .gr{opacity:.25}
 .kinds{display:flex;flex-wrap:wrap;gap:6px}
-.kind{border:1.5px solid var(--ink);background:var(--card);padding:4px 10px;cursor:pointer;font-size:14px;font-weight:500;border-radius:999px}
-.kind[aria-pressed=true]{background:var(--ink);color:var(--paper)}
-input[type=search]{font:inherit;font-size:15px;border:2px solid var(--ink);background:var(--card);padding:6px 10px;min-height:40px;width:min(220px,80vw);color:var(--ink)}
-.picks{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:40px;padding:8px 0;font-size:14px;color:var(--ink2)}
-.pchip{display:inline-flex;gap:8px;align-items:center;background:var(--hi);border:1.5px solid var(--ink);color:var(--ink);padding:3px 4px 3px 10px;cursor:pointer;font-size:14px;font-weight:600}
-.pchip i{font-style:normal;font-weight:400;padding:0 5px}
-.pchip.plain{background:none}
+.kind{border:1px solid var(--line);background:var(--card);padding:3px 11px;cursor:pointer;font-size:14px;border-radius:999px}
+.kind[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chk{display:flex;align-items:center;gap:6px;font-size:15px;min-height:34px;cursor:pointer}
+input[type=search]{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:6px;background:var(--card);padding:5px 10px;min-height:34px;width:min(200px,80vw);color:var(--ink)}
+.picks{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:38px;padding:6px 0;font-size:14px;color:var(--ink2)}
+.pchip{display:inline-flex;gap:6px;align-items:center;background:var(--hl);border:1px solid var(--tan);border-radius:4px;color:var(--ink);padding:2px 4px 2px 9px;cursor:pointer;font-size:14px}
+.pchip i{font-style:normal;padding:0 4px;color:var(--ink2)}
 
-/* grade sticker */
-.gr{display:inline-grid;place-items:center;width:34px;height:34px;border:2px solid var(--ink);color:#fff;font-weight:800;font-size:19px;flex:none;line-height:1}
-.gr.sm{width:22px;height:22px;font-size:13px;border-width:1.5px}
-.gr.lg{width:56px;height:56px;font-size:32px;transform:rotate(-3deg)}
-.g0{background:var(--gA)}.g1{background:var(--gB);color:var(--ink)}.g2{background:var(--gC)}
+/* grade badge */
+.gr{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:4px;color:#fff;font-weight:700;font-size:17px;flex:none;line-height:1}
+.gr.sm{width:20px;height:20px;font-size:12px;border-radius:3px}
+.gr.lg{width:50px;height:50px;font-size:28px;border-radius:6px}
+.g0{background:var(--gA)}.g1{background:var(--gB);color:#222}.g2{background:var(--gC)}
+.tag{display:inline-block;font-size:12px;padding:0 6px;border-radius:3px;border:1px solid var(--line);color:var(--ink2);margin-left:6px;vertical-align:1px;font-weight:400}
+.tag.hk{border-color:#b9c7e3;color:var(--blue);background:#f1f5fc}
+.tag.veg{border-color:#bcd9c5;color:var(--gA);background:#f1f8f3}
 
 /* finder */
-.finder{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);border:2px solid var(--ink);background:var(--card)}
-#mapel{height:680px;border-right:2px solid var(--ink);z-index:1;background:#e9e3d6}
+.finder{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+#mapel{height:660px;border-right:1px solid var(--line);z-index:1;background:#eceae5}
 .leaflet-container{font:inherit}
-.leaflet-tile-pane{filter:sepia(.22) saturate(.75) contrast(.95)}
-.maplegend{position:absolute;left:10px;bottom:26px;z-index:500;background:var(--card);border:2px solid var(--ink);padding:8px 10px;font-size:13px;display:grid;gap:4px;max-width:250px}
+.maplegend{position:absolute;left:10px;bottom:24px;z-index:500;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;display:grid;gap:4px}
 .maplegend div{display:flex;gap:8px;align-items:center}
 .mapwrap{position:relative}
-#panel{height:680px;display:flex;flex-direction:column}
-.phead{padding:12px 16px;border-bottom:2px solid var(--ink);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.phead h2{font-size:22px;font-weight:800}
-.phead select{font:inherit;font-size:14px;border:1.5px solid var(--ink);background:var(--card);padding:4px 6px;color:var(--ink)}
+#panel{height:660px;display:flex;flex-direction:column}
+.phead{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.phead h2{font-size:21px}
+.phead select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:4px;background:var(--card);padding:3px 6px;color:var(--ink)}
 .pbody{flex:1;overflow-y:auto}
-.spot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:8px 16px;cursor:pointer;min-height:64px}
-.spot:hover,.spot.hov{background:color-mix(in srgb,var(--hi) 35%,transparent)}
+.spot{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:8px 16px;cursor:pointer;min-height:66px}
+.spot:hover,.spot.hov{background:#f6f4ee}
 .spot b{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .spot .m{display:block;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.spot .side{text-align:right;font-size:12px;color:var(--ink2);font-family:var(--mono);line-height:1.35}
-.spot .side b{font-family:"Bricolage Grotesque";font-size:16px;color:var(--ink);display:inline}
-.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 16px;border-top:2px solid var(--ink)}
+.spot .side{text-align:right;font-size:12px;color:var(--ink2);line-height:1.3}
+.spot .side b{font-size:17px;color:var(--ink);display:inline}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 16px;border-top:1px solid var(--line);font-size:14px}
 .pager .nums{display:flex;gap:4px;flex-wrap:wrap}
-.pager button{border:1.5px solid var(--ink);background:var(--card);min-width:34px;height:34px;cursor:pointer;font-weight:600;font-family:var(--mono);font-size:13px}
-.pager button[aria-current=true]{background:var(--ink);color:var(--paper)}
+.pager button{border:1px solid var(--line);border-radius:4px;background:var(--card);min-width:32px;height:32px;cursor:pointer;font-size:14px}
+.pager button[aria-current=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .pager button:disabled{opacity:.35;cursor:default}
 .pager .gap{padding:0 4px;color:var(--ink2);align-self:center}
 .none{padding:22px 16px;color:var(--ink2)}
 
-/* detail (inside panel) */
-.back{border:0;background:none;cursor:pointer;font-weight:600;padding:4px 0;color:var(--blue)}
+/* detail */
+.back{border:0;background:none;cursor:pointer;font-weight:600;padding:2px 0;color:var(--blue)}
 .dtop{display:flex;gap:14px;align-items:flex-start;margin-top:6px}
-.dtop h3{font-size:24px;font-weight:800}
-.stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.dtop h3{font-size:23px}
+.stats4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1px solid var(--rule)}
 .stats4 div{padding:10px 12px;border-right:1px solid var(--rule)}
 .stats4 div:last-child{border-right:0}
-.stats4 b{display:block;font-size:22px;font-weight:800;line-height:1}
+.stats4 b{display:block;font-size:21px;line-height:1.1}
 .stats4 span{font-size:12px;color:var(--ink2)}
 .sect{padding:12px 16px;border-bottom:1px solid var(--rule)}
 .sect h4{margin:0 0 6px;font-size:14px}
-.why{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:14px;padding:2px 0}
-.why .b{height:10px;background:var(--ink)}
-.why .c{text-align:right;font-family:var(--mono);font-size:12px}
+.why{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:14px;padding:2px 0}
+.why .b{height:9px;background:#777;border-radius:2px}
+.why .c{text-align:right;font-size:13px}
 details.visit{border-bottom:1px solid var(--rule)}
 details.visit summary{cursor:pointer;padding:9px 16px;font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;list-style:none}
 details.visit summary::-webkit-details-marker{display:none}
-details.visit summary::before{content:"+";font-family:var(--mono);width:10px}
+details.visit summary::before{content:"+";width:10px;color:var(--ink2)}
 details.visit[open] summary::before{content:"–"}
 details.visit ul{margin:0;padding:0 16px 10px 36px;font-size:13px}
 details.visit li{margin:5px 0}
 details.visit li q{display:block;color:var(--ink2);font-size:12px;quotes:"“" "”"}
-.res{font-family:var(--mono);font-size:11px;text-transform:uppercase;padding:1px 6px;border:1.5px solid currentColor}
-.sev{display:inline-block;width:9px;height:9px;margin-right:6px}
+.res{font-size:12px;font-weight:600;padding:0 6px;border-radius:3px;border:1px solid currentColor}
+.sev{display:inline-block;width:9px;height:9px;margin-right:6px;border-radius:2px}
+.callout{background:#f6f4ee;border-radius:6px;padding:8px 12px;font-size:14px;margin-top:10px}
 
-/* compare section */
-.compare{margin-top:34px}
-.shead{display:flex;justify-content:space-between;align-items:end;gap:8px 30px;flex-wrap:wrap;margin-bottom:12px}
-.shead h2{font-size:clamp(26px,3vw,38px);font-weight:800}
-.shead p{color:var(--ink2);margin:0;max-width:52ch}
-.cgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:2px solid var(--ink);background:var(--card)}
-.cgrid>section{padding:14px 16px;border-right:2px solid var(--ink);display:flex;flex-direction:column}
-.cgrid>section:last-child{border-right:0}
-.cgrid h3{font-size:19px;font-weight:800}
-.cgrid .sub{font-size:13px;color:var(--ink2);margin:2px 0 8px}
-.fig{position:relative;height:330px}
-.cgrid .fig{flex:1;min-height:360px}
+/* explore section */
+.explore{margin-top:44px}
+.shead{margin-bottom:14px}
+.shead h2{font-size:clamp(24px,2.8vw,34px)}
+.shead p{color:var(--ink2);margin:6px 0 0;max-width:70ch}
+.xgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.xgrid>section{padding:16px 18px;border-bottom:1px solid var(--line)}
+.xgrid>section:nth-child(odd){border-right:1px solid var(--line)}
+.xgrid>section:nth-last-child(-n+2){border-bottom:0}
+.xgrid h3{font-size:18px}
+.xgrid>section.grow{display:flex;flex-direction:column}
+.xgrid>section.grow .fig{flex:1;min-height:300px}
+.xgrid .sub{font-size:14px;color:var(--ink2);margin:2px 0 8px}
+.step{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;font:600 12px "Source Sans 3",sans-serif;margin-right:8px;vertical-align:2px}
+.fig{position:relative;height:300px}
 .fig>svg{position:absolute;inset:0;overflow:visible}
-svg text{font-family:var(--mono);font-size:10.5px;fill:var(--ink2)}
-.ax path,.ax line{stroke:var(--ink)}
+svg text{font-family:"Source Sans 3",sans-serif;font-size:12px;fill:var(--ink2)}
+.ax path,.ax line{stroke:var(--line)}
 .grid line{stroke:var(--rule)}.grid path{display:none}
-.brush .selection{fill:var(--hi);fill-opacity:.45;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:4 3}
-circle.d{stroke:var(--card);stroke-width:.7}
-circle.g0{fill:var(--gA)}circle.g1{fill:var(--gB)}circle.g2{fill:var(--gC)}
-circle.off{fill:var(--fade);opacity:.55}
-.hassel circle.d:not(.off){r:5;stroke:var(--ink);stroke-width:1}
-.ring{fill:none;stroke:var(--ink);stroke-width:2.5;pointer-events:none}
-.vs{display:grid;gap:10px;margin-top:4px}
-.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}
-.vrow .v{font-family:var(--mono);font-size:13px;text-align:right}
-.vrow .v b{font-family:"Bricolage Grotesque";font-size:18px;font-weight:800}
-.vbars{grid-column:1/-1;display:grid;gap:3px}
-.vbars span{display:block;height:8px}
-.vbars .p{background:var(--ink)}
-.vbars .a{background:none;border:1.5px solid var(--ink);height:8px}
-.key{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin:4px 0 8px;flex-wrap:wrap}
-.key i{display:inline-block;width:14px;height:8px;margin-right:5px;vertical-align:0}
-.rrow{display:grid;grid-template-columns:minmax(0,1fr) 3.3em;gap:2px 10px;width:100%;text-align:left;border:0;background:none;padding:6px 6px;cursor:pointer;border-bottom:1px solid var(--rule)}
-.rrow:hover{background:color-mix(in srgb,var(--hi) 30%,transparent)}
-.rrow[aria-pressed=true]{background:var(--hi)}
-.rrow .n{font-weight:700;font-size:14px}
+.brush .selection{fill:#ffe9a8;fill-opacity:.35;stroke:#9a7a1c;stroke-width:1}
+.brush .handle{fill:#9a7a1c;fill-opacity:.15}
+.xstate{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px;color:var(--ink2);margin:0 0 10px;min-height:28px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:14px;align-items:center}
+.presets button{border:1px solid var(--line);background:var(--card);border-radius:4px;padding:2px 10px;cursor:pointer;font-size:14px}
+.presets button:hover{background:#f6f4ee}
+.big{font-family:var(--serif);font-size:21px;line-height:1.3;margin:0 0 10px;max-width:none}
+.big b{font-weight:700}
+.split{display:grid;gap:6px;margin:8px 0 14px;font-size:13px}
+.split .row{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;align-items:center}
+.split .bar{display:flex;height:16px;border-radius:3px;overflow:hidden;background:var(--rule)}
+.split .bar span{display:block;height:100%}
+.bets{display:grid}
+.bet{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--rule);padding:7px 2px;cursor:pointer}
+.bet:hover{background:#f6f4ee}
+.bet b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.bet small{font-size:12px;color:var(--ink2)}
+.btn{border:1px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;padding:7px 14px;cursor:pointer;font-weight:600;font-size:15px;margin-top:12px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.crow{display:grid;grid-template-columns:minmax(0,10.5em) minmax(0,1fr) 3em;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--rule);padding:6px 4px;cursor:pointer;font-size:14px}
+.crow:hover{background:#f6f4ee}
+.crow[aria-pressed=true]{background:var(--hl)}
+.crow .bar{display:flex;height:14px;border-radius:3px;overflow:hidden;background:var(--rule)}
+.crow .bar span{display:block;height:100%}
+.crow .n{text-align:right;color:var(--ink2);font-size:13px}
+.rrow{display:grid;grid-template-columns:minmax(0,1fr) 3.3em;gap:3px 10px;width:100%;text-align:left;border:0;background:none;padding:6px 4px;cursor:pointer;border-bottom:1px solid var(--rule)}
+.rrow:hover{background:#f6f4ee}
+.rrow[aria-pressed=true]{background:var(--hl)}
+.rrow .n{font-weight:600;font-size:14px}
 .rrow .n small{font-weight:400;color:var(--ink2);font-size:12px;margin-left:4px}
-.rrow .v{text-align:right;font-family:var(--mono);font-size:13px}
-.rrow .t{grid-column:1/-1;position:relative;height:9px}
-.rrow .t .p{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
-.rrow .t .a{position:absolute;top:-2px;bottom:-2px;width:2.5px;background:var(--gC)}
-.tip{position:fixed;pointer-events:none;z-index:2000;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.35;padding:7px 10px;max-width:250px;opacity:0;transition:opacity .1s}
+.rrow .v{text-align:right;font-size:14px}
+.rrow .t{grid-column:1/-1;position:relative;height:9px;background:var(--rule);border-radius:2px}
+.rrow .t .p{position:absolute;left:0;top:0;bottom:0;background:#555;border-radius:2px}
+.rrow .t .a{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.key{display:flex;gap:14px;font-size:12px;color:var(--ink2);margin:4px 0 6px;flex-wrap:wrap;align-items:center}
+.key i{display:inline-block;width:12px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.tip{position:fixed;pointer-events:none;z-index:2000;background:#222;color:#fff;font-size:13px;line-height:1.4;padding:7px 10px;border-radius:4px;max-width:260px;opacity:0;transition:opacity .1s}
 footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
 
 /* about */
-.about{max-width:1080px}
-.about .lead{padding:30px 0 20px;border-bottom:2px solid var(--ink)}
-.about .lead h1{font-size:clamp(32px,4.4vw,54px);font-weight:800;max-width:18ch}
-.about .lead p{font-size:18px;color:var(--ink2)}
-.arow{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:10px 40px;padding:22px 0;border-bottom:1px solid var(--rule)}
-.arow h2{font-size:22px;font-weight:800}
+.about{max-width:1060px}
+.about .lead{padding:30px 0 20px;border-bottom:1px solid var(--line)}
+.about .lead h1{font-size:clamp(30px,4vw,46px)}
+.about .lead p{font-size:17px;color:var(--ink2)}
+.arow{display:grid;grid-template-columns:minmax(0,14em) minmax(0,1fr);gap:10px 40px;padding:22px 0;border-bottom:1px solid var(--rule)}
+.arow h2{font-size:21px}
 .arow ul,.arow ol{margin:.2em 0;padding-left:1.2em}
-.arow li{margin:.35em 0;max-width:66ch}
+.arow li{margin:.35em 0;max-width:68ch}
 .gradekey{display:grid;gap:8px}
-.gradekey div{display:flex;gap:12px;align-items:center}
-@media(max-width:1050px){.cgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.cgrid>section:nth-child(2){border-right:0}.cgrid>section:last-child{grid-column:1/-1;border-top:2px solid var(--ink)}}
-@media(max-width:860px){.finder{grid-template-columns:minmax(0,1fr)}#mapel{height:420px;border-right:0;border-bottom:2px solid var(--ink)}#panel{height:auto}.pbody{overflow:visible}.cgrid{grid-template-columns:minmax(0,1fr)}.cgrid>section{border-right:0!important;border-bottom:2px solid var(--ink)}.cgrid>section:last-child{border-bottom:0}.arow{grid-template-columns:minmax(0,1fr)}.logo small{display:none}}
-@media(max-width:560px){.stats4{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs a{padding:0 10px;font-size:14px}}
+.gradekey div{display:flex;gap:12px;align-items:flex-start}
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 20px;padding:0;list-style:none}
+.team li{font-size:17px}
+@media(max-width:960px){.xgrid{grid-template-columns:minmax(0,1fr)}.xgrid>section{border-right:0!important;border-bottom:1px solid var(--line)!important}.xgrid>section:last-child{border-bottom:0!important}}
+@media(max-width:860px){.finder{grid-template-columns:minmax(0,1fr)}#mapel{height:420px;border-right:0;border-bottom:1px solid var(--line)}#panel{height:auto}.pbody{overflow:visible}.arow{grid-template-columns:minmax(0,1fr)}.brand span{display:none}}
+@media(max-width:560px){.stats4{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs a{padding:6px 8px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="logo" href="#find"><i>A</i>Eat Safe <small>near Northeastern</small></a>
-  <nav class="tabs" aria-label="Pages"><a href="#find" id="tabF">Find a spot</a><a href="#about" id="tabA">How this works</a></nav>
+  <a class="brand" href="#find">Eat Safe Near Campus<span>Northeastern University</span></a>
+  <nav class="tabs" aria-label="Pages"><a href="#find" id="tabF">Find a spot</a><a href="#about" id="tabA">About the project</a></nav>
 </div></header>
 
 <!-- ================= FIND ================= -->
 <main id="find"><div class="wrap">
   <div class="intro">
-    <h1>Where's a clean place to eat near campus?</h1>
-    <p>Every place to eat within a 30-minute walk of Northeastern, graded from 3 years of Boston health inspections.</p>
+    <h1>Where can you eat near campus and trust the kitchen?</h1>
+    <p>Every place to eat within a 30-minute walk of Northeastern, graded from three years of City of Boston health inspections.</p>
   </div>
 
   <div class="filters">
     <div class="fgroup"><span>Walk from campus</span><div class="seg" id="walkSeg">
       <button data-w="5" aria-pressed="false">5 min</button><button data-w="10" aria-pressed="false">10 min</button><button data-w="20" aria-pressed="true">20 min</button><button data-w="30" aria-pressed="false">30 min</button></div></div>
     <div class="fgroup"><span>Grade</span><div class="seg grades" id="gradeSeg">
-      <button data-g="0" aria-pressed="true"><span class="gr sm g0">A</span></button><button data-g="1" aria-pressed="true"><span class="gr sm g1">B</span></button><button data-g="2" aria-pressed="true"><span class="gr sm g2">C</span></button></div></div>
+      <button data-g="0" aria-pressed="true" aria-label="Grade A"><span class="gr sm g0">A</span></button><button data-g="1" aria-pressed="true" aria-label="Grade B"><span class="gr sm g1">B</span></button><button data-g="2" aria-pressed="true" aria-label="Grade C"><span class="gr sm g2">C</span></button></div></div>
     <div class="fgroup" style="flex:1 1 420px"><span>Craving</span><div class="kinds" id="kinds"></div></div>
+    <div class="fgroup"><span>Payment</span><label class="chk"><input type="checkbox" id="hkChk"> Takes Husky Card</label></div>
     <div class="fgroup"><span>Search</span><input type="search" id="q" placeholder="Name or street" autocomplete="off"></div>
   </div>
   <div class="picks" id="picks"></div>
@@ -203,73 +223,98 @@ footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
     <div class="mapwrap">
       <div id="mapel" role="region" aria-label="Map of places to eat"></div>
       <div class="maplegend">
-        <div><span class="gr sm g0">A</span>No food-poisoning risks found</div>
-        <div><span class="gr sm g1">B</span>Found on 1 inspection</div>
-        <div><span class="gr sm g2">C</span>Found on 2 or more</div>
+        <div><span class="gr sm g0">A</span>Clean record</div>
+        <div><span class="gr sm g1">B</span>Some problems</div>
+        <div><span class="gr sm g2">C</span>Serious or repeated problems</div>
       </div>
     </div>
     <div id="panel" aria-live="polite"></div>
   </div>
 
-  <section class="compare" id="compare">
+  <section class="explore" id="explore">
     <div class="shead">
-      <h2>Drag to compare</h2>
-      <p>Every dot is one spot. Draw a box on either chart and those spots <mark>light up</mark> on the other chart, the map and the list.</p>
+      <h2>Is it worth the walk?</h2>
+      <p>Places right next to campus aren't always the cleanest. Use the charts to see how grades change as you walk farther, and which kinds of food have the best records. Drag across the first chart to pick a walking range. Click a food type or a problem to narrow it down. Every chart in this section updates to match.</p>
     </div>
-    <div class="cgrid">
-      <section><h3>Close vs. clean</h3><div class="sub">Walking time and how many violations a typical inspection finds. Bottom left is close and clean.</div><div class="fig" id="scA"></div></section>
-      <section><h3>Track record</h3><div class="sub">How often it's been inspected and how often it failed. Bottom right is a long, clean record.</div><div class="fig" id="scB"></div></section>
-      <section><h3 id="cmpT">Your picks vs. everywhere</h3><div class="sub" id="cmpS"></div>
-        <div class="key"><span><i style="background:var(--ink)"></i>Your picks</span><span><i style="border:1.5px solid var(--ink)"></i>All spots in range</span></div>
-        <div class="vs" id="vs"></div>
-        <h3 style="font-size:16px;margin-top:18px">What inspectors found</h3>
-        <div class="sub">% of inspections. Click one to see where it was found.</div>
-        <div class="key"><span><i style="background:var(--ink)"></i>Your picks</span><span><i style="background:var(--gC);width:3px"></i>All in range</span></div>
+    <div class="xstate" id="xstate"></div>
+    <div class="xgrid">
+      <section class="grow">
+        <h3><span class="step">1</span>How far do you have to walk?</h3>
+        <div class="sub">Number of places at each walking time, colored by grade. <b>Drag across the chart</b> to pick a range.</div>
+        <div class="key"><span><i class="g0"></i>A</span><span><i class="g1"></i>B</span><span><i class="g2"></i>C</span><span id="ghostKey" hidden><i style="background:var(--fade)"></i>Other places (don't match your food type or problem)</span></div>
+        <div class="fig" id="hist"></div>
+        <div class="presets"><span class="muted">Try:</span><button data-r="1,5">Next door (≤5 min)</button><button data-r="1,10">Quick lunch (≤10 min)</button><button data-r="11,20">Worth a walk (11–20 min)</button><button data-r="">Everything</button></div>
+      </section>
+      <section>
+        <h3 id="sumT">What you'll find</h3>
+        <p class="big" id="sumBig"></p>
+        <div class="split" id="split"></div>
+        <h3 style="font-size:16px;margin-top:4px">Best bets in this range</h3>
+        <div class="sub">Grade A first, then fewest violations per routine inspection. Restaurants with a known food type are listed before hotel and campus kitchens.</div>
+        <div class="bets" id="bets"></div>
+        <button class="btn" id="toMap">Show these on the map</button>
+      </section>
+      <section>
+        <h3><span class="step">2</span>Which kinds of food have the best records?</h3>
+        <div class="sub">Grade mix by food type, for the walking range you picked. Click a row to see only that food type in the other charts.</div>
+        <div id="crave"></div>
+      </section>
+      <section>
+        <h3><span class="step">3</span>What inspectors cite most</h3>
+        <div class="sub">Share of inspections where this problem was cited. Click one to find only places where it happened.</div>
+        <div class="key"><span><i style="background:#555"></i>Your selection</span><span><i style="background:var(--ink);width:2px"></i>All places within 30 min</span></div>
         <div id="reasons"></div>
       </section>
     </div>
   </section>
-  <footer>Data: City of Boston, Analyze Boston (public domain), through <span class="thru"></span>. Grades are ours, based on past inspections. They don't tell you how a place is doing today.</footer>
+  <footer>Data: City of Boston inspections (Analyze Boston), through <span class="thru"></span>; cuisine and hours from OpenStreetMap; Husky Card vendors from Northeastern Husky Card Services. Grades are our own summary of past inspections, not an official rating, and they don't tell you how a place is doing today.<br>DS 4200 · Fall 2026 · Shuhan (Sisi) Wang, Udhaya Bhuvanesh, Colombe Akpaca, Sahasra</footer>
 </div></main>
 
 <!-- ================= ABOUT ================= -->
 <main id="about" hidden><div class="wrap about">
   <div class="lead">
-    <h1>How this works</h1>
-    <p>DS 4200 Final Project · Fall 2026 · Team: <em>add names</em></p>
+    <h1>About the project</h1>
+    <p>DS 4200 Information Presentation and Visualization · Final Project · Fall 2026</p>
   </div>
+  <div class="arow"><h2>Team</h2><div><ul class="team">
+    <li>Shuhan (Sisi) Wang</li><li>Udhaya Bhuvanesh</li><li>Colombe Akpaca</li><li>Sahasra</li></ul></div></div>
   <div class="arow"><h2>The idea</h2><div>
-    <p>Boston inspects every restaurant, and the results are public. But the city's lookup tool, the <a href="https://www.boston.gov/departments/inspectional-services/mayors-food-court">Mayor's Food Court</a>, shows one place at a time as a list of code numbers. It doesn't help you pick between two places on Huntington Ave.</p>
+    <p>Boston inspects every restaurant, and the results are public. But the city's lookup tool, the <a href="https://www.boston.gov/departments/inspectional-services/mayors-food-court">Mayor's Food Court</a>, shows one place at a time as a list of code numbers. It doesn't help you choose between two places on Huntington Ave.</p>
     <p>We turned <span id="aRows"></span> inspection records into a simple grade for every place near campus, put them on a map, and made them easy to compare.</p></div></div>
   <div class="arow"><h2>Who it's for</h2><div>
-    <ul><li><b>Northeastern students</b> looking for somewhere close, clean and worth it.</li>
+    <ul><li><b>Northeastern students</b> who want somewhere close, clean, and ideally healthy. Most live, study and eat within a 30-minute walk of Centennial Common.</li>
+    <li><b>Students on a meal plan</b>: the Husky Card filter shows the off-campus vendors that take Dining Dollars and Husky Dollars.</li>
     <li>Also useful for <b>restaurant owners</b> and neighborhood <b>Main Streets</b> groups who want to see which problems are common nearby.</li></ul></div></div>
   <div class="arow"><h2>The grade</h2><div class="gradekey">
-    <div><span class="gr g0">A</span>No food-poisoning-risk violations in 3 years.</div>
-    <div><span class="gr g1">B</span>A food-poisoning-risk violation on 1 inspection.</div>
-    <div><span class="gr g2">C</span>Found on 2 or more inspections.</div>
-    <p style="margin-top:6px">"Food-poisoning risk" is the city's most serious level (officially "foodborne illness risk factor"), like food kept at unsafe temperatures or raw meat stored over ready-to-eat food. One bad day is a B. A pattern is a C. Smaller problems, like a worn floor, don't change the grade, but they do show up in each place's record.</p></div></div>
+    <div><span class="gr g0">A</span><span><b>Clean record.</b> Passed its latest inspection. No closures, no court hearings, and no food-poisoning-risk violations in 3 years. Failed no more than half of its routine inspections, and only for minor issues that were fixed at the follow-up.</span></div>
+    <div><span class="gr g1">B</span><span><b>Some problems.</b> Failed its latest inspection and hasn't been rechecked yet, or had one food-poisoning-risk violation, or failed more than half of its routine inspections.</span></div>
+    <div><span class="gr g2">C</span><span><b>Serious or repeated problems.</b> Closed by the city, sent to a city hearing, food-poisoning risk found on 2 or more inspections, or failed at least 3 out of 4 routine inspections.</span></div>
+    <p style="margin-top:6px">"Food-poisoning risk" is the city's most serious violation level (officially a "Priority" violation, a foodborne illness risk factor), such as food kept at unsafe temperatures or raw meat stored over ready-to-eat food. A <b>routine inspection</b> is a scheduled visit. A visit within 60 days of a failed one is the follow-up re-check, so we don't count it twice.</p>
+    <p>Boston fails an inspection for <em>any</em> violation that isn't fixed on the spot, even a cracked floor tile, so failing is common: the typical place near campus failed about 70% of its routine inspections. That's why the grade looks at how serious the problems were, not only whether the place failed.</p></div></div>
   <div class="arow"><h2>How to use it</h2><div><ol>
-    <li>Set how far you'll walk, what you're craving, and which grades to show.</li>
-    <li>Browse the list next to the map, 7 spots per page. Sort by best record, closest, or most recently inspected.</li>
-    <li>Click a spot for every inspection and what the inspector wrote.</li>
-    <li>In <b>Drag to compare</b>, draw a box on either chart. The spots you pick are highlighted on the other chart and the map, the list shows only them, and the panel compares them with everything else in range.</li>
-    <li>Click a problem like "Pests" to see only spots where it was found.</li></ol></div></div>
+    <li>Set how far you'll walk, what you're craving, and which grades to show. Tick <b>Takes Husky Card</b> to see only meal-plan vendors.</li>
+    <li>Browse the list next to the map. Sort by best record, closest, or most recently inspected.</li>
+    <li>Click a place to see every inspection and what the inspector wrote.</li>
+    <li>In <b>Is it worth the walk?</b>, drag across the walking-time chart to choose a range. The summary, the best bets, the food-type chart and the problems chart all update to show only that range. Click a food type or a problem to narrow it further, then press <b>Show these on the map</b>.</li></ol></div></div>
   <div class="arow"><h2>The data</h2><div><ul>
-    <li><a href="https://data.boston.gov/dataset/food-establishment-inspections">Food Establishment Inspections</a>, Analyze Boston, one row per violation, through <span class="thru"></span>.</li>
-    <li><a href="https://data.boston.gov/dataset/active-food-establishment-licenses">Active Food Establishment Licenses</a>, to place businesses on the map.</li></ul></div></div>
+    <li><a href="https://data.boston.gov/dataset/food-establishment-inspections">Food Establishment Inspections</a>, Analyze Boston: one row per violation, through <span class="thru"></span>.</li>
+    <li><a href="https://data.boston.gov/dataset/active-food-establishment-licenses">Active Food Establishment Licenses</a>, Analyze Boston: map locations.</li>
+    <li><a href="https://www.openstreetmap.org/">OpenStreetMap</a> (ODbL), pulled <span id="osmDate"></span>: cuisine, vegetarian/vegan tags and opening hours for <span id="osmN"></span> of the places, matched by name and location. We use it to sort places into food types more accurately than the business name alone.</li>
+    <li><a href="https://huskycard.northeastern.edu/off-campus-vendors">Husky Card off-campus vendors</a>, Northeastern Husky Card Services, Dec 2026: <span id="hkN"></span> of the vendors matched to an inspected location.</li></ul></div></div>
   <div class="arow"><h2>What we did</h2><div><ol>
     <li>Grouped violation rows into inspections (license + time).</li>
-    <li>Counted only violations marked "Fail". Rows marked "Pass" are old problems found fixed at a follow-up visit.</li>
-    <li>Sorted about 300 violation codes into 7 plain reasons, like pests or cleaning.</li>
-    <li>Kept places with an active license and an inspection since <span class="from"></span>. Left out private clubs and corporate cafeterias.</li>
+    <li>Counted only violations marked "Fail". Rows marked "Pass" are old problems found fixed at a follow-up.</li>
+    <li>Treated closures (including voluntary closures and permit suspensions) and referrals to a city hearing as the most serious outcomes.</li>
+    <li>Split visits into routine inspections and follow-ups, so a place isn't credited for passing its own re-check.</li>
+    <li>Sorted about 300 violation codes into 7 plain reasons, such as pests or food temperature.</li>
+    <li>Kept places with an active license and an inspection since <span class="from"></span>. Left out private clubs, corporate cafeterias, and Fenway Park's game-day concession stands.</li>
     <li>Walking time is straight-line distance from Centennial Common at 20 minutes per mile, so real routes take a bit longer.</li>
-    <li>Craving tags are guessed from the business name, so many places don't have one.</li>
-    <li>Built with Python (pandas), D3 for the charts and brushing, and Leaflet for the map.</li></ol></div></div>
+    <li>Built with Python (pandas) for the data, D3 for the charts, brushing and linking, and Leaflet for the map.</li></ol></div></div>
   <div class="arow"><h2>What it can't tell you</h2><div><ul>
-    <li>Prices, deals, menus or taste. The city data doesn't include them.</li>
+    <li>Prices, menus, nutrition or taste. None of our sources include them. "Healthy" here means places tagged as salads, bowls, juice, poke, vegetarian or vegan.</li>
     <li>How a place is doing today. An inspection is one visit.</li>
-    <li>Places with problems get inspected more often, so their counts add up faster.</li></ul></div></div>
+    <li>Places with problems get inspected more often, so their counts add up faster.</li>
+    <li>OpenStreetMap is edited by volunteers. Hours and cuisine can be missing or out of date.</li></ul></div></div>
   <div class="arow"><h2>Bigger picture</h2><div>
     <p>Share of inspections failed each year: within 1 mile of campus (<b style="color:var(--gC)">red</b>) vs. all of Boston (<b>black</b>).</p>
     <div class="fig" id="trendA" style="height:230px"></div></div></div>
@@ -289,9 +334,9 @@ const pdate = s => { const [y, m, d] = s.split("-").map(Number); return new Date
 const fdate = (s, y = true) => pdate(s).toLocaleDateString("en-US", y ? {month: "short", day: "numeric", year: "numeric"} : {month: "short", day: "numeric"});
 const probe = document.createElement("i"); probe.style.display = "none"; document.body.appendChild(probe);
 const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(probe).color; };
-const GR = ["A", "B", "C"];
-const OUT = {P: "Passed", F: "Failed", C: "Closed", O: "Other"};
-const OUTC = {P: "var(--gA)", F: "var(--gC)", C: "var(--gC)", O: "var(--ink2)"};
+const GR = ["A", "B", "C"], GV = ["var(--gA)", "var(--gB)", "var(--gC)"];
+const OUT = {P: "Passed", F: "Failed", C: "Closed", H: "Hearing", O: "Other"};
+const OUTC = {P: "var(--gA)", F: "var(--gC)", C: "var(--gC)", H: "var(--gC)", O: "var(--ink2)"};
 const SEVN = ["", "Minor", "Critical", "Food-poisoning risk"];
 const tip = $("#tip");
 const showTip = (ev, h) => { tip.innerHTML = h; tip.style.opacity = 1; tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = Math.min(ev.clientY + 14, innerHeight - tip.offsetHeight - 8) + "px"; };
@@ -299,6 +344,7 @@ const hideTip = () => tip.style.opacity = 0;
 $$(".thru").forEach(e => e.textContent = fdate(D.meta.through));
 $$(".from").forEach(e => e.textContent = fdate(D.meta.from));
 $("#aRows").textContent = D.meta.rawRows.toLocaleString();
+$("#osmDate").textContent = fdate(D.meta.osmDate);
 
 /* ---------- data prep ---------- */
 D.keys.forEach(k => k.d = k.d.replace(/^\([A-Z]\)\s*/, ""));
@@ -310,201 +356,138 @@ const EX = {"Pests": "mice, roaches", "Temperature control": "too warm or too co
   "Cross-contamination & storage": "raw near ready-to-eat", "Cleaning & sanitizing": "dirty surfaces", "Management & certification": "no certified manager",
   "Building, plumbing & equipment": "leaks, broken floors"};
 D.keys.forEach(k => k.ti = TI.has(k.t) ? TI.get(k.t) : -1);
+// [key, label, name regex, OpenStreetMap cuisine values]
 const KINDS = [
-  ["coffee", "Coffee & tea", /coffee|caf[eé]|espresso|\btea\b|boba|bubble|starbucks|dunkin|caffe|kung fu|tatte|blue bottle|pavement/i],
-  ["pizza", "Pizza", /pizz/i],
-  ["asian", "Asian", /sushi|ramen|thai|pho\b|china|chinese|wok|noodle|dumpling|asian|korean|japan|tokyo|teriyaki|bao|malatang|hot ?pot|curry|bento|india|tandoor|masala|szechuan|sichuan|hunan|viet|banh|seoul|panda|yamato|fuji|basho|bangkok|zaku|santouka|hojoko|mandarin|kbbq|gyu|udon|izakaya/i],
-  ["mexican", "Mexican", /taco|burrito|mexic|chipotle|cantina|taqueria|quesad|azteca|el pelon|anna's/i],
-  ["halal", "Halal & Mediterranean", /halal|shawarma|falafel|gyro|kebab|mediterr|greek|lebanes|cava|pita|saloniki|taverna|ali baba/i],
-  ["burger", "Burgers & chicken", /burger|grill|wings|shake shack|bbq|five guys|chicken|popeyes|wendy|mcdonald|cluck|smash|steak/i],
-  ["sandwich", "Sandwiches & delis", /\bsubs?\b|sandwich|deli\b|bagel|panera|jersey mike|wrap|subway|potbelly|cosi|philly/i],
-  ["salad", "Salads & bowls", /salad|bowl|poke|juice|smoothie|acai|vegan|vegetarian|sweetgreen|\bdig\b|fresh|milkweed|life alive/i],
-  ["sweets", "Sweets", /bak|donut|dessert|ice cream|cream|cake|cookie|crepe|sweet|gelato|insomnia|amorino|creamery|pastr|chocolate/i],
-  ["quick", "Fast food & trucks", /mcdonald|wendy|popeyes|burger king|kfc|taco bell|subway|chipotle|panera|dunkin|starbucks|domino|papa john|five guys|shake shack|chick-fil|qdoba|sweetgreen|cava|jersey mike|panda|wingstop|pizza hut|7-eleven|truck/i],
+  ["healthy", "Healthy: salads, bowls, veg", /salad|bowl|poke|juice|smoothie|acai|vegan|vegetarian|sweetgreen|\bdig\b|milkweed|life alive|energize|sprout|cava|mediterr/i, ["salad", "juice", "poke", "vegan", "vegetarian", "health_food", "bowl", "acai"]],
+  ["coffee", "Coffee & tea", /coffee|caf[eé]|espresso|\btea\b|boba|bubble|starbucks|dunkin|caffe|kung fu|tatte|blue bottle|pavement|teado|tea do/i, ["coffee_shop", "tea", "bubble_tea", "coffee"]],
+  ["pizza", "Pizza", /pizz/i, ["pizza"]],
+  ["asian", "Asian", /sushi|ramen|thai|pho\b|china|chinese|wok|noodle|dumpling|asian|korean|japan|tokyo|teriyaki|bao|malatang|hot ?pot|curry|bento|india|tandoor|masala|szechuan|sichuan|hunan|viet|banh|seoul|panda|yamato|fuji|basho|bangkok|zaku|santouka|hojoko|mandarin|kbbq|gyu|udon|izakaya/i,
+    ["chinese", "japanese", "sushi", "thai", "korean", "vietnamese", "asian", "indian", "ramen", "noodle", "dumpling", "taiwanese", "malaysian", "nepalese", "hot_pot", "dim_sum", "pakistani"]],
+  ["mexican", "Mexican & Latin", /taco|burrito|mexic|chipotle|cantina|taqueria|quesad|azteca|el pelon|anna's|mamacita|qdoba/i, ["mexican", "tacos", "burrito", "latin_american", "tex-mex", "peruvian", "brazilian", "salvadoran", "colombian"]],
+  ["halal", "Halal & Mediterranean", /halal|shawarma|falafel|gyro|kebab|mediterr|greek|lebanes|cava|pita|saloniki|taverna|ali baba/i, ["mediterranean", "greek", "middle_eastern", "lebanese", "turkish", "kebab", "falafel", "shawarma", "persian", "ethiopian"]],
+  ["burger", "Burgers & chicken", /burger|grill|wings|shake shack|bbq|five guys|chicken|popeyes|wendy|mcdonald|cluck|smash|steak/i, ["burger", "chicken", "wings", "barbecue", "bbq", "steak_house", "fried_chicken"]],
+  ["sandwich", "Sandwiches & delis", /\bsubs?\b|sandwich|deli\b|bagel|panera|jersey mike|wrap|subway|potbelly|cosi|philly/i, ["sandwich", "deli", "bagel", "sub", "wrap"]],
+  ["sweets", "Sweets", /bak|donut|dessert|ice cream|cream|cake|cookie|crepe|\bsweets?\b(?!green)|gelato|insomnia|amorino|creamery|pastr|chocolate|waffle/i, ["donut", "ice_cream", "dessert", "bakery", "frozen_yogurt", "crepe", "cake", "gelato", "pastry", "waffle"]],
+  ["quick", "Fast food & trucks", /mcdonald|wendy|popeyes|burger king|kfc|taco bell|subway|chipotle|panera|dunkin|starbucks|domino|papa john|five guys|shake shack|chick-fil|qdoba|sweetgreen|cava|jersey mike|panda|wingstop|pizza hut|7-eleven|truck/i, []],
 ];
+const KL = Object.fromEntries(KINDS.map(([k, n]) => [k, n]));
 const PRIVATE = /\bclub\b|\bflik\b|sodexo|aramark|cafeteria|commissary|catering|employee/i;
+const VENUE = /^4 Jersey St/i;  // Fenway Park: ~55 game-day concession stands at one address
 const FOOD = new Set(["FS", "FT", "MFW"]);
-const EST = D.est.filter(e => e.mi != null && e.mi <= 1.5 && e.la != null && !PRIVATE.test(e.n) && (FOOD.has(e.c) || e.c === "RF"));
+const EST = D.est.filter(e => e.mi != null && e.mi <= 1.5 && e.la != null && !PRIVATE.test(e.n) && !VENUE.test(e.a) && (FOOD.has(e.c) || e.c === "RF"));
 const byId = new Map(EST.map(e => [e.id, e]));
-const hash = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 EST.forEach(e => {
   e.g = e.t;
   e.walk = Math.max(1, Math.round(e.mi * 20));
-  e.fr = (e.nf + e.nc) / e.nv;
-  e.vpi = e.h.reduce((a, v) => a + v.s[0] + v.s[1] + v.s[2], 0) / e.nv;
-  e.kinds = new Set(KINDS.filter(([k, , r]) => r.test(e.n)).map(([k]) => k));
+  const cu = e.cu || [];
+  e.kinds = new Set(KINDS.filter(([k, , r, c]) => r.test(e.n) || c.some(x => cu.includes(x))).map(([k]) => k));
+  if (e.veg) e.kinds.add("healthy");
   if (e.c === "MFW") e.kinds.add("quick");
-  e.kind = e.c === "RF" ? "Grocery" : (KINDS.find(([k]) => e.kinds.has(k) && k !== "quick") || KINDS.find(([k]) => e.kinds.has(k)) || [, ""])[1];
+  const main = KINDS.find(([k]) => e.kinds.has(k) && k !== "quick" && k !== "healthy") || KINDS.find(([k]) => e.kinds.has(k));
+  e.kind = e.c === "RF" ? "Grocery" : main ? main[1].replace(/^Healthy:.*/, "Healthy") : "";
   e.tc = new Array(NT).fill(0);
   e.h.forEach(v => { v.mk = 0; (v.v || []).forEach(([k]) => { const t = D.keys[k].ti; if (t >= 0) v.mk |= 1 << t; }); for (let t = 0; t < NT; t++) if (v.mk >> t & 1) e.tc[t]++; });
   const mx = Math.max(...e.tc); e.top = mx ? e.tc.indexOf(mx) : -1;
   e.last = [...e.h].reverse().find(v => v.o !== "O") || e.h[e.h.length - 1];
-  const h = hash(e.id); e.j = [(h & 1023) / 1023 - .5, (h >> 10 & 1023) / 1023 - .5];
 });
-const VMAX = Math.ceil(d3.quantile(EST.map(e => e.vpi).sort(d3.ascending), .98));
-const NMAX = Math.ceil(d3.quantile(EST.map(e => e.nv).sort(d3.ascending), .99));
+$("#osmN").textContent = EST.filter(e => e.cu).length;
+$("#hkN").textContent = EST.filter(e => e.hk).length;
 
 /* ---------- state ---------- */
-const F = {walk: 20, grades: new Set([0, 1, 2]), kind: "all", q: ""};
-const sel = {a: null, b: null, reason: null, hover: null};
+const F = {walk: 20, grades: new Set([0, 1, 2]), kind: "all", q: "", hk: false, range: null};
 const L = {sort: "best", page: 0, open: null, per: 7};
 const inBase = e => {
   if (!F.grades.has(e.g)) return false;
+  if (F.hk && !e.hk) return false;
   if (F.kind === "grocery") { if (e.c !== "RF") return false; }
   else { if (e.c === "RF") return false; if (F.kind !== "all" && !e.kinds.has(F.kind)) return false; }
   const q = F.q.trim().toLowerCase();
   if (q) return e.n.toLowerCase().includes(q) || e.a.toLowerCase().includes(q);
+  if (F.range) return e.walk >= F.range[0] && e.walk <= F.range[1];
   return e.mi * 20 <= F.walk + .25;
 };
-const inBr = (b, x, y) => !b || (x >= b[0][0] && x <= b[0][1] && y >= b[1][0] && y <= b[1][1]);
-const picked = e => inBr(sel.a, e.ax, e.ay) && inBr(sel.b, e.bx, e.by) && (sel.reason == null || e.tc[sel.reason] > 0);
-const hasSel = () => !!(sel.a || sel.b || sel.reason != null);
 
 let C;
-function compute() {
-  const base = EST.filter(inBase), P = base.filter(picked);
-  const agg = list => { const r = {n: list.length, A: 0, v: 0, nv: 0, nf: 0, w: 0, th: new Array(NT).fill(0)};
-    list.forEach(e => { r.A += e.g === 0; r.v += e.vpi; r.nv += e.nv; r.nf += e.nf + e.nc; r.w += e.walk; for (let t = 0; t < NT; t++) r.th[t] += e.tc[t]; }); return r; };
-  return {base, baseSet: new Set(base.map(e => e.id)), P, Pset: new Set(P.map(e => e.id)), pa: agg(P), ba: agg(base)};
-}
+function compute() { const base = EST.filter(inBase); return {base, baseSet: new Set(base.map(e => e.id))}; }
 let raf = 0;
 const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; render(); }); };
-function render() { C = compute(); mapUpdate(); A.update(); B.update(); panel(); compareBox(); reasons(); picks(); }
+function render() { C = compute(); mapUpdate(); panel(); picks(); }
 
 /* ---------- map ---------- */
-const map = L_map();
-function L_map() {
-  const m = window.L.map("mapel", {preferCanvas: true, scrollWheelZoom: false, zoomSnap: .5}).setView(D.meta.nu, 15);
-  m.on("focus click", () => m.scrollWheelZoom.enable()); m.on("blur mouseout", () => m.scrollWheelZoom.disable());
-  window.L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
-    {maxZoom: 19, maxNativeZoom: 16, attribution: "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors"}).addTo(m);
-  return m;
-}
 const Lf = window.L;
-const ink = css("--ink"), card = css("--card"), fade = css("--fade"), GC = [css("--gA"), css("--gB"), css("--gC")];
-const ring = Lf.circle(D.meta.nu, {radius: 1609.34, color: ink, weight: 1.5, dashArray: "6 6", fill: false, interactive: false}).addTo(map);
-Lf.circleMarker(D.meta.nu, {radius: 8, color: card, weight: 2.5, fillColor: ink, fillOpacity: 1, interactive: false}).addTo(map)
-  .bindTooltip("Centennial Common", {permanent: true, direction: "right", offset: [9, 0]});
+const map = Lf.map("mapel", {preferCanvas: true, scrollWheelZoom: false, zoomSnap: .5}).setView(D.meta.nu, 15);
+map.on("focus click", () => map.scrollWheelZoom.enable()); map.on("blur mouseout", () => map.scrollWheelZoom.disable());
+Lf.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+  {maxZoom: 19, maxNativeZoom: 16, attribution: "Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors"}).addTo(map);
+const ink = css("--ink"), card = "#fff", GC = [css("--gA"), css("--gB"), css("--gC")];
+const ring = Lf.circle(D.meta.nu, {radius: 1609.34, color: "#555", weight: 1.2, dashArray: "5 6", fill: false, interactive: false}).addTo(map);
+const ring2 = Lf.circle(D.meta.nu, {radius: 0, color: "#555", weight: 1.2, dashArray: "5 6", fill: false, interactive: false});
+Lf.circleMarker(D.meta.nu, {radius: 7, color: card, weight: 2.5, fillColor: ink, fillOpacity: 1, interactive: false}).addTo(map)
+  .bindTooltip("Centennial Common", {permanent: true, direction: "right", offset: [8, 0]});
 const layer = Lf.layerGroup().addTo(map), markers = new Map();
 EST.forEach(e => {
-  const m = Lf.circleMarker([e.la, e.lo], {radius: 5, weight: 1.2});
+  const m = Lf.circleMarker([e.la, e.lo], {radius: 6, color: card, weight: 1, fillColor: GC[e.g], fillOpacity: 1});
   m.on("mouseover", ev => { setHover(e.id); showTip(ev.originalEvent, tipHtml(e)); });
   m.on("mouseout", () => { setHover(null); hideTip(); });
   m.on("click", () => openSpot(e.id));
   markers.set(e.id, m);
 });
-const hovRing = Lf.circleMarker([0, 0], {radius: 11, weight: 3, color: ink, fill: false, interactive: false});
-const openRing = Lf.circleMarker([0, 0], {radius: 13, weight: 4, color: css("--blue"), fill: false, interactive: false});
+const hovRing = Lf.circleMarker([0, 0], {radius: 11, weight: 2.5, color: ink, fill: false, interactive: false});
+const openRing = Lf.circleMarker([0, 0], {radius: 13, weight: 3.5, color: css("--blue"), fill: false, interactive: false});
 let lastFit = "";
 function mapUpdate() {
-  const any = hasSel();
   markers.forEach((m, id) => {
-    const e = byId.get(id), st = !C.baseSet.has(id) ? 0 : (!any || C.Pset.has(id)) ? 2 : 1;
-    if (st === e._ms) return; e._ms = st;
-    if (!st) return layer.removeLayer(m);
+    const on = C.baseSet.has(id);
+    if (!on) { layer.removeLayer(m); return; }
     if (!layer.hasLayer(m)) layer.addLayer(m);
-    m.setStyle(st === 2 ? {radius: 6, color: ink, weight: 1.2, fillColor: GC[e.g], fillOpacity: 1} : {radius: 3.5, color: card, weight: 0, fillColor: fade, fillOpacity: .8});
-    if (st === 2) m.bringToFront();
   });
-  ring.setRadius(F.walk / 20 * 1609.34);
-  const k = F.walk + "|" + F.q;
+  // draw worst grades on top so a red dot is never hidden under a green one
+  [0, 1, 2].forEach(g => C.base.forEach(e => { if (e.g === g) markers.get(e.id).bringToFront(); }));
+  const hi = F.range ? F.range[1] + .5 : F.walk, lo = F.range ? F.range[0] - .5 : 0;
+  ring.setRadius(hi / 20 * 1609.34);
+  if (lo > .5) ring2.setRadius(lo / 20 * 1609.34).addTo(map); else map.removeLayer(ring2);
+  const k = F.walk + "|" + F.q + "|" + F.range;
   if (k !== lastFit) { lastFit = k;
     if (F.q && C.base.length) map.fitBounds(Lf.latLngBounds(C.base.map(e => [e.la, e.lo])).pad(.2), {maxZoom: 16});
     else if (!F.q) map.fitBounds(ring.getBounds(), {padding: [8, 8]}); }
 }
-const tipHtml = e => `<b>${esc(e.n)}</b><br>Grade ${GR[e.g]} · ${e.walk} min walk<br>${e.nv} inspections, ${e.nf + e.nc} failed${e.top >= 0 ? `<br>Most found: ${esc(SHORT[TH[e.top]])}` : ""}`;
+const tipHtml = e => `<b>${esc(e.n)}</b><br>Grade ${GR[e.g]}: ${esc(e.why)}<br>${e.walk} min walk · last inspected ${fdate(e.last.d)} (${OUT[e.last.o].toLowerCase()})${e.top >= 0 ? `<br>Cited most for: ${esc(SHORT[TH[e.top]].toLowerCase())}` : ""}`;
 
 function setHover(id) {
-  sel.hover = id; const e = id && byId.get(id);
-  if (e) hovRing.setLatLng([e.la, e.lo]).addTo(map); else map.removeLayer(hovRing);
-  A.ring(e); B.ring(e);
+  const e = id && byId.get(id);
+  if (e && C.baseSet.has(id)) hovRing.setLatLng([e.la, e.lo]).addTo(map); else map.removeLayer(hovRing);
   $$("#panel .spot.hov").forEach(r => r.classList.remove("hov"));
   if (id) $(`#panel .spot[data-id="${CSS.escape(id)}"]`)?.classList.add("hov");
 }
 
-/* ---------- linked scatter plots ---------- */
-function Scatter(el, key, opt) {
-  const S = {};
-  S.setup = () => {
-    const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
-    const m = {l: 40, r: 10, t: 10, b: 36};
-    const [xd, yd] = opt.dom();
-    EST.forEach(e => { e[key + "x"] = opt.x(e); e[key + "y"] = opt.y(e); });
-    const x = S.x = d3.scaleLinear(xd, [m.l, W - m.r]).clamp(true), y = S.y = d3.scaleLinear(yd, [H - m.b, m.t]).clamp(true);
-    const svg = d3.select(el).html("").append("svg").attr("width", W).attr("height", H);
-    svg.append("g").attr("class", "ax grid").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickFormat(opt.yf).tickSize(-(W - m.l - m.r)));
-    svg.append("g").attr("class", "ax").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(6).tickFormat(opt.xf).tickSizeOuter(0));
-    svg.append("text").attr("x", W - m.r).attr("y", H - 4).attr("text-anchor", "end").text(opt.xl + " →");
-    svg.append("text").attr("x", m.l + 6).attr("y", m.t + 10).text("↑ " + opt.yl);
-    S.dots = svg.append("g").selectAll("circle").data(EST, e => e.id).join("circle").attr("r", 3.4)
-      .attr("cx", e => x(e[key + "x"])).attr("cy", e => y(e[key + "y"]));
-    S.rg = svg.append("circle").attr("class", "ring").attr("r", 8).style("display", "none");
-    S.brush = d3.brush().extent([[m.l, m.t], [W - m.r, H - m.b]])
-      .on("start", ev => { if (ev.sourceEvent) S.prev = sel[key]; })
-      .on("brush end", ev => {
-        if (!ev.sourceEvent) return;
-        const s = ev.selection;
-        if (!s) {
-          if (ev.type === "end" && S.hov) { sel[key] = S.prev; S.move(); openSpot(S.hov); return schedule(); }
-          sel[key] = null;
-        } else sel[key] = [[x.invert(s[0][0]), x.invert(s[1][0])], [y.invert(s[1][1]), y.invert(s[0][1])]];
-        L.page = 0; schedule();
-      });
-    S.gb = svg.append("g").attr("class", "brush").call(S.brush);
-    S.move();
-    svg.on("mousemove", ev => {
-      if (!S.del) return;
-      const [mx, my] = d3.pointer(ev), e = S.pts[S.del.find(mx, my)];
-      if (e && Math.hypot(x(e[key + "x"]) - mx, y(e[key + "y"]) - my) < 9) { if (S.hov !== e.id) { S.hov = e.id; setHover(e.id); } showTip(ev, tipHtml(e)); }
-      else if (S.hov) { S.hov = null; setHover(null); hideTip(); }
-    }).on("mouseleave", () => { S.hov = null; setHover(null); hideTip(); });
-    S.bk = null; if (C) S.update();
-  };
-  S.move = () => { if (!S.gb) return; const b = sel[key];
-    S.gb.call(S.brush.move, b ? [[S.x(b[0][0]), S.y(b[1][1])], [S.x(b[0][1]), S.y(b[1][0])]] : null); };
-  S.update = () => {
-    if (!S.dots) return; const any = hasSel(); el.classList.toggle("hassel", any);
-    S.dots.attr("display", e => C.baseSet.has(e.id) ? null : "none").attr("class", e => "d g" + e.g + (!any || C.Pset.has(e.id) ? "" : " off"));
-    const k = F.walk + F.kind + F.q + [...F.grades];
-    if (k !== S.bk) { S.bk = k; S.pts = C.base; S.del = d3.Delaunay.from(S.pts, e => S.x(e[key + "x"]), e => S.y(e[key + "y"])); }
-  };
-  S.ring = e => { if (!S.rg) return; if (e && C.baseSet.has(e.id)) S.rg.style("display", null).attr("cx", S.x(e[key + "x"])).attr("cy", S.y(e[key + "y"])); else S.rg.style("display", "none"); };
-  new ResizeObserver(() => S.setup()).observe(el);
-  return S;
-}
-const A = Scatter($("#scA"), "a", {
-  dom: () => [[0, F.walk], [0, VMAX]], x: e => e.mi * 20 + e.j[0] * .25, y: e => Math.min(e.vpi, VMAX) + e.j[1] * .08,
-  xf: d => d + " min", yf: d3.format("~d"), xl: "Walk from campus", yl: "Violations per inspection"});
-const B = Scatter($("#scB"), "b", {
-  dom: () => [[0, NMAX], [0, 1]], x: e => Math.min(e.nv, NMAX) + e.j[0] * .7, y: e => e.fr + e.j[1] * .025,
-  xf: d3.format("~d"), yf: d3.format(".0%"), xl: "Inspections in 3 years", yl: "Share failed"});
-
-/* ---------- list panel (paged) ---------- */
+/* ---------- list panel ---------- */
 const panelEl = $("#panel");
+const best = (a, b) => a.g - b.g || a.vr - b.vr || b.nr - a.nr || a.walk - b.walk;
 function sorted(list) {
-  const s = L.sort, r = [...list];
-  if (s === "best") r.sort((a, b) => a.g - b.g || a.vpi - b.vpi || b.nv - a.nv || a.walk - b.walk);
-  else if (s === "close") r.sort((a, b) => a.mi - b.mi || a.g - b.g);
+  const r = [...list];
+  if (L.sort === "best") r.sort(best);
+  else if (L.sort === "close") r.sort((a, b) => a.mi - b.mi || a.g - b.g);
   else r.sort((a, b) => b.last.d.localeCompare(a.last.d) || a.g - b.g);
   return r;
 }
+const tags = e => (e.hk ? `<span class="tag hk">Husky Card</span>` : "") + (e.veg ? `<span class="tag veg">${e.veg === 2 ? "Vegetarian" : "Veg options"}</span>` : "");
 function panel() {
   if (L.open) return;
-  const list = sorted(C.P), n = list.length, pages = Math.max(1, Math.ceil(n / L.per));
+  const list = sorted(C.base), n = list.length, pages = Math.max(1, Math.ceil(n / L.per));
   L.page = Math.min(L.page, pages - 1);
   const rows = list.slice(L.page * L.per, (L.page + 1) * L.per);
-  const title = hasSel() ? `${n} of your picks` : `${n} spots`;
+  const nA = list.filter(e => e.g === 0).length;
   const nums = [];
   for (let i = 0; i < pages; i++) if (i === 0 || i === pages - 1 || Math.abs(i - L.page) <= 1) nums.push(i); else if (nums[nums.length - 1] !== -1) nums.push(-1);
-  panelEl.innerHTML = `<div class="phead"><h2>${title}</h2>
-      <label class="mono">Sort <select id="sortSel"><option value="best">Best record</option><option value="close">Closest</option><option value="recent">Latest inspection</option></select></label></div>
+  panelEl.innerHTML = `<div class="phead"><div><h2>${n} places</h2><div class="muted" style="font-size:13px">${nA} with a clean record (A)</div></div>
+      <label style="font-size:14px">Sort <select id="sortSel"><option value="best">Best record</option><option value="close">Closest</option><option value="recent">Latest inspection</option></select></label></div>
     <div class="pbody">${rows.length ? rows.map(e => `<button class="spot" data-id="${esc(e.id)}">
       <span class="gr g${e.g}">${GR[e.g]}</span>
-      <span><b>${esc(e.n)}</b><span class="m">${e.kind ? esc(e.kind) + " · " : ""}${e.walk} min walk · ${esc(e.a)}</span>
-        <span class="m">Last inspected ${fdate(e.last.d)}: <span style="color:${OUTC[e.last.o]};font-weight:600">${OUT[e.last.o].toLowerCase()}</span>${sel.reason != null ? ` · ${SHORT[TH[sel.reason]].toLowerCase()} on ${e.tc[sel.reason]} visit${e.tc[sel.reason] > 1 ? "s" : ""}` : ""}</span></span>
-      <span class="side"><b>${e.vpi.toFixed(1)}</b><br>violations<br>per visit</span></button>`).join("")
-      : `<p class="none">Nothing here. Try a longer walk, another craving, or clear your picks.</p>`}</div>
-    <div class="pager"><span class="mono">${n ? `${L.page * L.per + 1}–${Math.min(n, (L.page + 1) * L.per)} of ${n}` : "0"}</span>
+      <span><b>${esc(e.n)}${tags(e)}</b><span class="m">${e.kind ? esc(e.kind) + " · " : ""}${e.walk} min walk · ${esc(e.a)}</span>
+        <span class="m">Last inspected ${fdate(e.last.d)}: <span style="color:${OUTC[e.last.o]};font-weight:600">${OUT[e.last.o].toLowerCase()}</span> · ${esc(e.why)}</span></span>
+      <span class="side num"><b>${e.vr.toFixed(1)}</b><br>violations per<br>routine visit</span></button>`).join("")
+      : `<p class="none">Nothing matches. Try a longer walk, another craving, or remove a filter.</p>`}</div>
+    <div class="pager"><span class="num">${n ? `${L.page * L.per + 1}–${Math.min(n, (L.page + 1) * L.per)} of ${n}` : "0"}</span>
       <div class="nums"><button data-p="${L.page - 1}" ${L.page ? "" : "disabled"} aria-label="Previous page">‹</button>${nums.map(i => i < 0 ? `<span class="gap">…</span>` : `<button data-p="${i}" aria-current="${i === L.page}">${i + 1}</button>`).join("")}<button data-p="${L.page + 1}" ${L.page < pages - 1 ? "" : "disabled"} aria-label="Next page">›</button></div></div>`;
   $("#sortSel").value = L.sort;
 }
@@ -514,7 +497,7 @@ panelEl.addEventListener("click", ev => {
   const s = ev.target.closest(".spot"); if (s) return openSpot(s.dataset.id);
   if (ev.target.closest(".back")) closeSpot();
 });
-panelEl.addEventListener("mouseover", ev => { const s = ev.target.closest(".spot"); if (s && s.dataset.id !== sel.hover) setHover(s.dataset.id); });
+panelEl.addEventListener("mouseover", ev => { const s = ev.target.closest(".spot"); if (s) setHover(s.dataset.id); });
 panelEl.addEventListener("mouseleave", () => setHover(null));
 
 function closeSpot() { L.open = null; map.removeLayer(openRing); panel(); }
@@ -527,87 +510,181 @@ function openSpot(id) {
   const order = TH.map((t, i) => i).filter(i => e.tc[i]).sort((a, b) => e.tc[b] - e.tc[a]), wmax = Math.max(1, ...e.tc);
   panelEl.innerHTML = `<div class="phead" style="display:block"><button class="back">← Back to list</button>
       <div class="dtop"><span class="gr lg g${e.g}">${GR[e.g]}</span><div><h3>${esc(e.n)}</h3>
-      <div class="m" style="color:var(--ink2);font-size:14px;margin-top:4px">${esc(e.a)}${e.kind ? " · " + esc(e.kind) : ""} · ${e.walk} min walk</div></div></div></div>
+      <div style="color:var(--ink2);font-size:14px;margin-top:4px">${esc(e.a)}${e.kind ? " · " + esc(e.kind) : ""} · ${e.walk} min walk${tags(e)}</div></div></div>
+      <div class="callout"><b>Why ${GR[e.g]}:</b> ${esc(e.why)}.${e.cur === "F" ? " Its most recent inspection was a fail and it hasn't been rechecked yet." : ""}</div></div>
     <div class="pbody">
-      <div class="stats4"><div><b>${e.nv}</b><span>inspections</span></div><div><b>${e.nf + e.nc}</b><span>failed</span></div>
-        <div><b style="color:${e.f3 ? "var(--gC)" : "inherit"}">${e.f3}</b><span>with food-poisoning risk</span></div><div><b>${e.nc}</b><span>closures</span></div></div>
-      <div class="sect"><h4>What inspectors keep finding</h4>${order.length ? order.map(i => `<div class="why"><span>${esc(SHORT[TH[i]])}</span><div class="b" style="width:${e.tc[i] / wmax * 100}%"></div><span class="c">${e.tc[i]}×</span></div>`).join("") : `<p style="color:var(--ink2);margin:0">Nothing cited in 3 years. Nice.</p>`}</div>
-      <div class="sect"><h4>Every inspection</h4><div class="fig" id="hist" style="height:110px"></div>
-        <div class="key"><span><i style="background:var(--gC)"></i>Food-poisoning risk</span><span><i style="background:var(--gB)"></i>Critical</span><span><i style="background:var(--tan)"></i>Minor</span></div></div>
+      <div class="stats4 num"><div><b>${e.nr}</b><span>routine inspections</span></div><div><b style="color:${e.rf ? "var(--gC)" : "inherit"}">${e.rf}</b><span>of them failed</span></div>
+        <div><b style="color:${e.f3 ? "var(--gC)" : "inherit"}">${e.f3}</b><span>with food-poisoning risk</span></div><div><b style="color:${e.nc + e.nh ? "var(--gC)" : "inherit"}">${e.nc + e.nh}</b><span>closures or hearings</span></div></div>
+      ${e.hrs ? `<div class="sect"><h4>Hours</h4><span style="font-size:14px">${esc(e.hrs)}</span> <span class="muted" style="font-size:12px">(OpenStreetMap, may be out of date)</span></div>` : ""}
+      <div class="sect"><h4>What inspectors keep finding</h4>${order.length ? order.map(i => `<div class="why"><span>${esc(SHORT[TH[i]])}</span><div class="b" style="width:${e.tc[i] / wmax * 100}%"></div><span class="c num">${e.tc[i]}×</span></div>`).join("") : `<p class="muted" style="margin:0">Nothing cited in 3 years.</p>`}</div>
+      <div class="sect"><h4>Every inspection</h4><div class="fig" id="vhist" style="height:110px"></div>
+        <div class="key"><span><i style="background:var(--gC)"></i>Food-poisoning risk</span><span><i style="background:var(--gB)"></i>Critical</span><span><i style="background:var(--tan)"></i>Minor</span><span><i style="background:var(--gA);border-radius:50%;width:8px;height:8px"></i>Nothing cited</span></div></div>
       ${[...e.h].reverse().map((v, i) => { const tot = v.s[0] + v.s[1] + v.s[2];
-        const items = (v.v || []).map(x => { const k = D.keys[x[0]]; return `<li><span class="sev" style="background:${["", "var(--tan)", "var(--gB)", "var(--gC)"][k.s]}"></span>${esc(k.d)} <span style="color:var(--ink2)">(${SEVN[k.s]})</span>${x[1] ? `<q>${esc(x[1])}</q>` : ""}</li>`; }).join("");
-        return `<details class="visit"${i === 0 ? " open" : ""}><summary><b>${fdate(v.d)}</b><span class="res" style="color:${OUTC[v.o]}">${OUT[v.o]}</span><span style="color:var(--ink2)">${tot ? tot + " violation" + (tot > 1 ? "s" : "") : "nothing cited"}</span></summary>${items ? `<ul>${items}</ul>` : ""}</details>`; }).join("")}
+        const items = (v.v || []).map(x => { const k = D.keys[x[0]]; return `<li><span class="sev" style="background:${["", "var(--tan)", "var(--gB)", "var(--gC)"][k.s]}"></span>${esc(k.d)} <span class="muted">(${SEVN[k.s]})</span>${x[1] ? `<q>${esc(x[1])}</q>` : ""}</li>`; }).join("");
+        return `<details class="visit"${i === 0 ? " open" : ""}><summary><b>${fdate(v.d)}</b><span class="res" style="color:${OUTC[v.o]}">${OUT[v.o]}</span><span class="muted">${v.r ? "routine" : v.o === "O" ? "paperwork" : "follow-up"} · ${tot ? tot + " violation" + (tot > 1 ? "s" : "") : "nothing cited"}</span></summary>${items ? `<ul>${items}</ul>` : ""}</details>`; }).join("")}
     </div>`;
-  drawHist(e);
+  drawVisits(e);
 }
-function drawHist(e) {
-  const box = $("#hist"), W = box.clientWidth, H = box.clientHeight, m = {l: 22, r: 4, t: 4, b: 18};
-  const t0 = pdate(D.meta.from), t1 = pdate(D.meta.through);
-  const x = d3.scaleTime([t0, t1], [m.l, W - m.r]), ymax = Math.max(4, ...e.h.map(v => v.s[0] + v.s[1] + v.s[2])), y = d3.scaleLinear([0, ymax], [H - m.b, m.t]);
+function drawVisits(e) {
+  const box = $("#vhist"), W = box.clientWidth, H = box.clientHeight, m = {l: 22, r: 4, t: 4, b: 18};
+  const x = d3.scaleTime([pdate(D.meta.from), pdate(D.meta.through)], [m.l, W - m.r]), ymax = Math.max(4, ...e.h.map(v => v.s[0] + v.s[1] + v.s[2])), y = d3.scaleLinear([0, ymax], [H - m.b, m.t]);
   const svg = d3.select(box).append("svg").attr("width", W).attr("height", H);
   svg.append("g").attr("class", "ax").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(d3.timeYear).tickFormat(d3.timeFormat("%Y")).tickSizeOuter(0));
   svg.append("g").attr("class", "ax").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(2).tickSizeOuter(0));
   const col = ["var(--tan)", "var(--gB)", "var(--gC)"];
   e.h.forEach(v => { let b = 0; const xx = x(pdate(v.d)) - 3;
-    [0, 1, 2].forEach(k => { const n = v.s[k]; if (!n) return; svg.append("rect").attr("x", xx).attr("width", 6).attr("y", y(b + n)).attr("height", y(b) - y(b + n)).attr("fill", col[k]).attr("stroke", "var(--card)").attr("stroke-width", .5); b += n; });
+    [0, 1, 2].forEach(k => { const n = v.s[k]; if (!n) return; svg.append("rect").attr("x", xx).attr("width", 6).attr("y", y(b + n)).attr("height", y(b) - y(b + n)).attr("fill", col[k]).attr("stroke", "#fff").attr("stroke-width", .5); b += n; });
     if (!b) svg.append("circle").attr("cx", xx + 3).attr("cy", y(0) - 3).attr("r", 2.5).attr("fill", "var(--gA)"); });
 }
 
-/* ---------- compare + reasons ---------- */
-function compareBox() {
-  const p = C.pa, b = C.ba, any = hasSel();
-  $("#cmpS").innerHTML = any ? `${p.n} picked out of ${b.n} spots in range.` : `Nothing picked yet. Drag a box on one of the charts.`;
-  const rows = [
-    ["Grade A", p.n ? p.A / p.n : NaN, b.n ? b.A / b.n : NaN, 1, pct],
-    ["Violations per inspection", p.n ? p.v / p.n : NaN, b.n ? b.v / b.n : NaN, VMAX, v => isFinite(v) ? v.toFixed(1) : "–"],
-    ["Inspections failed", p.nv ? p.nf / p.nv : NaN, b.nv ? b.nf / b.nv : NaN, 1, pct],
-    ["Walk", p.n ? p.w / p.n : NaN, b.n ? b.w / b.n : NaN, 30, v => isFinite(v) ? Math.round(v) + " min" : "–"]];
-  $("#vs").innerHTML = rows.map(([l, pv, bv, mx, f]) => `<div class="vrow"><span>${l}</span><span class="v"><b>${any ? f(pv) : "–"}</b> vs ${f(bv)}</span>
-    <div class="vbars"><span class="p" style="width:${any && isFinite(pv) ? Math.min(100, pv / mx * 100) : 0}%"></span><span class="a" style="width:${isFinite(bv) ? Math.min(100, bv / mx * 100) : 0}%"></span></div></div>`).join("");
-}
-function reasons() {
-  const p = C.pa, b = C.ba;
-  const rows = TH.map((t, i) => ({i, t, p: p.nv ? p.th[i] / p.nv : 0, b: b.nv ? b.th[i] / b.nv : 0})).sort((x, y) => y.b - x.b);
-  const mx = Math.max(.05, ...rows.flatMap(r => [r.p, r.b])) * 1.05;
-  $("#reasons").innerHTML = rows.map(r => `<button class="rrow" data-t="${r.i}" aria-pressed="${sel.reason === r.i}">
-    <span class="n">${esc(SHORT[r.t])}<small>${esc(EX[r.t])}</small></span><span class="v">${pct(r.p)}</span>
-    <span class="t"><span class="p" style="width:${r.p / mx * 100}%"></span><span class="a" style="left:${r.b / mx * 100}%"></span></span></button>`).join("");
-}
-$("#reasons").addEventListener("click", ev => { const r = ev.target.closest(".rrow"); if (!r) return; const t = +r.dataset.t; sel.reason = sel.reason === t ? null : t; L.page = 0; schedule(); });
+/* ---------- finder chips + filters ---------- */
 function picks() {
   const c = [];
-  if (sel.a) c.push(`<button class="pchip" data-c="a">Close vs. clean box<i>×</i></button>`);
-  if (sel.b) c.push(`<button class="pchip" data-c="b">Track record box<i>×</i></button>`);
-  if (sel.reason != null) c.push(`<button class="pchip" data-c="r">Found: ${esc(SHORT[TH[sel.reason]])}<i>×</i></button>`);
-  $("#picks").innerHTML = c.length ? `<span>Showing your picks:</span>${c.join("")}${c.length > 1 ? `<button class="pchip plain" data-c="all">Clear all</button>` : ""}`
-    : `<span>Tip: scroll down to <a href="#compare">Drag to compare</a> and pick spots on a chart.</span>`;
+  if (F.range) c.push(`<button class="pchip" data-c="range">Walk ${F.range[0]}–${F.range[1]} min (from the chart below)<i>×</i></button>`);
+  $("#picks").innerHTML = c.length ? c.join("") : `<span>Not sure where to start? Scroll down to <a href="#explore">Is it worth the walk?</a></span>`;
 }
-$("#picks").addEventListener("click", ev => { const b = ev.target.closest(".pchip"); if (!b) return; const c = b.dataset.c;
-  if (c === "a" || c === "all") { sel.a = null; A.move(); } if (c === "b" || c === "all") { sel.b = null; B.move(); } if (c === "r" || c === "all") sel.reason = null;
-  L.page = 0; schedule(); });
-
-/* ---------- filters ---------- */
+$("#picks").addEventListener("click", ev => { const b = ev.target.closest(".pchip"); if (!b) return; if (b.dataset.c === "range") F.range = null; L.page = 0; schedule(); });
 $("#kinds").innerHTML = [["all", "Anything"], ...KINDS.map(([k, n]) => [k, n]), ["grocery", "Grocery"]].map(([k, n]) => `<button class="kind" data-k="${k}" aria-pressed="${k === "all"}">${n}</button>`).join("");
-$("#kinds").addEventListener("click", ev => { const b = ev.target.closest(".kind"); if (!b) return; F.kind = b.dataset.k;
-  $$("#kinds .kind").forEach(x => x.setAttribute("aria-pressed", x === b)); L.page = 0; closeIfHidden(); schedule(); });
-$("#walkSeg").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; F.walk = +b.dataset.w;
-  $$("#walkSeg button").forEach(x => x.setAttribute("aria-pressed", x === b)); L.page = 0; A.setup(); schedule(); });
+const setKind = k => { F.kind = k; $$("#kinds .kind").forEach(x => x.setAttribute("aria-pressed", x.dataset.k === k)); };
+$("#kinds").addEventListener("click", ev => { const b = ev.target.closest(".kind"); if (!b) return; setKind(b.dataset.k); L.page = 0; closeIfHidden(); schedule(); });
+const setWalk = w => { F.walk = w; $$("#walkSeg button").forEach(x => x.setAttribute("aria-pressed", +x.dataset.w === w)); };
+$("#walkSeg").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; setWalk(+b.dataset.w); F.range = null; L.page = 0; closeIfHidden(); schedule(); });
 $("#gradeSeg").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; const g = +b.dataset.g;
   F.grades.has(g) ? F.grades.delete(g) : F.grades.add(g); if (!F.grades.size) F.grades.add(g);
-  $$("#gradeSeg button").forEach(x => x.setAttribute("aria-pressed", F.grades.has(+x.dataset.g))); L.page = 0; schedule(); });
+  $$("#gradeSeg button").forEach(x => x.setAttribute("aria-pressed", F.grades.has(+x.dataset.g))); L.page = 0; closeIfHidden(); schedule(); });
+$("#hkChk").addEventListener("change", ev => { F.hk = ev.target.checked; L.page = 0; closeIfHidden(); schedule(); });
 let qT; $("#q").addEventListener("input", ev => { clearTimeout(qT); qT = setTimeout(() => { F.q = ev.target.value; L.page = 0; schedule(); }, 180); });
 function closeIfHidden() { if (L.open && !inBase(byId.get(L.open))) closeSpot(); }
 
+/* ---------- "Is it worth the walk?": brushing + linking ---------- */
+// Universe: every place to eat within 30 min (no groceries). Independent of the finder filters above.
+const XU = EST.filter(e => e.c !== "RF" && e.walk <= 30);
+const X = {r: null, kind: null, reason: null};
+const inR = e => !X.r || (e.walk >= X.r[0] && e.walk <= X.r[1]);
+const okK = e => !X.kind || e.kinds.has(X.kind);
+const okR = e => X.reason == null || e.tc[X.reason] > 0;
+const rangeTxt = () => X.r ? (X.r[0] <= 1 ? `within ${X.r[1]} min` : `${X.r[0]}–${X.r[1]} min`) : "within 30 min";
+const share = list => [0, 1, 2].map(g => list.filter(e => e.g === g).length);
+
+const H = {};
+function histSetup() {
+  const el = $("#hist"), W = el.clientWidth, Ht = el.clientHeight; if (!W) return;
+  const m = {l: 34, r: 8, t: 8, b: 34};
+  const x = H.x = d3.scaleLinear([.5, 30.5], [m.l, W - m.r]);
+  H.bins = d3.range(1, 31);
+  const maxN = d3.max(H.bins, b => XU.filter(e => e.walk === b).length);
+  const y = H.y = d3.scaleLinear([0, maxN], [Ht - m.b, m.t]).nice();
+  const svg = d3.select(el).html("").append("svg").attr("width", W).attr("height", Ht);
+  svg.append("g").attr("class", "ax grid").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)));
+  svg.append("g").attr("class", "ax").attr("transform", `translate(0,${Ht - m.b})`).call(d3.axisBottom(x).tickValues([1, 5, 10, 15, 20, 25, 30]).tickFormat(d => d + " min").tickSizeOuter(0));
+  svg.append("text").attr("x", W - m.r).attr("y", Ht - 2).attr("text-anchor", "end").text("Walking time from Centennial Common →");
+  svg.append("text").attr("x", m.l + 4).attr("y", m.t + 2).attr("dy", ".7em").text("places");
+  H.ghost = svg.append("g"); H.bars = svg.append("g");
+  H.brush = d3.brushX().extent([[m.l, m.t], [W - m.r, Ht - m.b]])
+    .on("brush", ev => { if (!ev.sourceEvent || !ev.selection) return; X.r = snap(ev.selection); xRender(false); })
+    .on("end", ev => {
+      if (!ev.sourceEvent) return;
+      if (!ev.selection) { X.r = null; xRender(); return; }
+      X.r = snap(ev.selection); H.gb.transition().duration(150).call(H.brush.move, [x(X.r[0] - .5), x(X.r[1] + .5)]); xRender();
+    });
+  H.gb = svg.append("g").attr("class", "brush").call(H.brush);
+  H.gb.select(".overlay").style("cursor", "crosshair");
+  H.ghost.raise().attr("pointer-events", "none"); H.bars.raise().attr("pointer-events", "none");  // bars drawn above the brush tint
+  H.svg = svg;
+  svg.on("mousemove", ev => {
+    const [mx, my] = d3.pointer(ev), b = Math.round(x.invert(mx));
+    if (b < 1 || b > 30 || my < m.t || my > Ht - m.b) return hideTip();
+    const all = XU.filter(e => e.walk === b), on = all.filter(e => okK(e) && okR(e)), s = share(on);
+    showTip(ev, `<b>${b} min walk</b><br>${on.length} place${on.length === 1 ? "" : "s"}${on.length !== all.length ? ` (of ${all.length})` : ""}: ${s[0]} A · ${s[1]} B · ${s[2]} C`);
+  }).on("mouseleave", hideTip);
+  histMove(); histUpdate();
+}
+const snap = s => { let a = Math.max(1, Math.round(H.x.invert(s[0]) + .5)), b = Math.min(30, Math.round(H.x.invert(s[1]) - .5)); if (b < a) b = a; return [a, b]; };
+function histMove() { if (H.gb) H.gb.call(H.brush.move, X.r ? [H.x(X.r[0] - .5), H.x(X.r[1] + .5)] : null); }
+function histUpdate() {
+  if (!H.bars) return;
+  const x = H.x, y = H.y, bw = Math.max(1, x(1) - x(0) - 2), filt = X.kind || X.reason != null;
+  const rows = H.bins.map(b => { const all = XU.filter(e => e.walk === b), on = all.filter(e => okK(e) && okR(e)); return {b, all: all.length, s: share(on)}; });
+  H.ghost.selectAll("rect").data(rows).join("rect").attr("x", d => x(d.b) - bw / 2).attr("width", bw)
+    .attr("y", d => y(d.all)).attr("height", d => y(0) - y(d.all)).attr("fill", "var(--fade)").attr("opacity", filt ? 1 : 0);
+  const segs = rows.flatMap(d => { let c = 0; return d.s.map((n, g) => { const s = {b: d.b, g, y0: c, y1: c + n}; c += n; return s; }); });
+  H.bars.selectAll("rect").data(segs).join("rect").attr("x", d => x(d.b) - bw / 2).attr("width", bw)
+    .attr("y", d => y(d.y1)).attr("height", d => y(d.y0) - y(d.y1)).attr("fill", d => GV[d.g])
+    .attr("opacity", d => !X.r || inR({walk: d.b}) ? 1 : .25);
+  $("#ghostKey").hidden = !filt;
+}
+
+function xRender(full = true) {
+  histUpdate();
+  const inRange = XU.filter(inR), sel = inRange.filter(e => okK(e) && okR(e));
+  const s = share(sel), sAll = share(XU), n = sel.length;
+  const what = [X.kind ? (X.kind === "healthy" ? "healthy" : KL[X.kind].toLowerCase()) + " places" : "places",
+    X.reason != null ? `where ${SHORT[TH[X.reason]].toLowerCase()} was cited` : ""].filter(Boolean).join(" ");
+  $("#sumT").textContent = X.r || X.kind || X.reason != null ? "Your selection" : "Everything within 30 minutes";
+  const narrowed = X.r || X.kind || X.reason != null;
+  $("#sumBig").innerHTML = n ? `<b>${n}</b> ${esc(what)} ${rangeTxt()}. <b style="color:var(--gA)">${pct(s[0] / n)}</b> have a clean record${narrowed ? `, compared with ${pct(sAll[0] / XU.length)} of all places within 30 min` : ""}.`
+    : `No ${esc(what)} ${rangeTxt()}. Try a wider range.`;
+  const bar = (lab, sh, tot) => `<div class="row"><span>${lab}</span><div class="bar" title="${sh[0]} A, ${sh[1]} B, ${sh[2]} C">${sh.map((v, g) => `<span style="width:${tot ? v / tot * 100 : 0}%;background:${GV[g]}"></span>`).join("")}</div></div>`;
+  $("#split").innerHTML = bar("Your selection", s, n) + bar("All places", sAll, XU.length) +
+    `<div class="key" style="margin:0"><span><i class="g0"></i>A ${s[0]}</span><span><i class="g1"></i>B ${s[1]}</span><span><i class="g2"></i>C ${s[2]}</span></div>`;
+  // Places with a known food type first, so hotel pools and staff kitchens don't crowd out restaurants.
+  const top = [...sel].sort((a, b) => a.g - b.g || !a.kind - !b.kind || best(a, b)).slice(0, 5);
+  $("#bets").innerHTML = top.length ? top.map(e => `<button class="bet" data-id="${esc(e.id)}"><span class="gr sm g${e.g}">${GR[e.g]}</span>
+      <span><b>${esc(e.n)}${tags(e)}</b><small>${e.kind ? esc(e.kind) + " · " : ""}${e.walk} min · ${e.vr.toFixed(1)} violations per routine visit</small></span><small>View →</small></button>`).join("")
+    : `<p class="muted">Nothing here.</p>`;
+  $("#toMap").disabled = !n; $("#toMap").textContent = n ? `Show these ${n} on the map ↑` : "Show these on the map";
+  $("#xstate").innerHTML = [
+    X.r ? `<button class="pchip" data-x="r">Walk ${rangeTxt()}<i>×</i></button>` : "",
+    X.kind ? `<button class="pchip" data-x="k">${esc(KL[X.kind])}<i>×</i></button>` : "",
+    X.reason != null ? `<button class="pchip" data-x="p">Cited for ${esc(SHORT[TH[X.reason]].toLowerCase())}<i>×</i></button>` : ""].join("")
+    || `<span>Showing every place within a 30-minute walk. Drag across chart 1, or try one of the buttons under it.</span>`;
+  if (full) { crave(inRange); reasons(inRange.filter(okK)); }
+}
+function crave(inRange) {
+  const rows = KINDS.map(([k, n]) => { const l = inRange.filter(e => e.kinds.has(k) && okR(e)); return {k, n, l: l.length, s: share(l)}; })
+    .filter(r => r.l >= 3 || r.k === X.kind).sort((a, b) => b.s[0] / (b.l || 1) - a.s[0] / (a.l || 1));
+  $("#crave").innerHTML = `<div class="key"><span><i class="g0"></i>A</span><span><i class="g1"></i>B</span><span><i class="g2"></i>C</span><span>Sorted by share of A. Number = places.</span></div>` +
+    (rows.length ? rows.map(r => `<button class="crow" data-k="${r.k}" aria-pressed="${X.kind === r.k}"><span>${esc(r.n)}</span>
+      <span class="bar">${r.s.map((v, g) => `<span style="width:${r.l ? v / r.l * 100 : 0}%;background:${GV[g]}" title="${GR[g]}: ${v}"></span>`).join("")}</span><span class="n num">${r.l}</span></button>`).join("")
+    : `<p class="muted">Too few places in this range.</p>`);
+}
+function reasons(list) {
+  const nv = l => d3.sum(l, e => e.nv), all = XU, nvA = nv(all), nvS = nv(list);
+  const rows = TH.map((t, i) => ({i, t, p: nvS ? d3.sum(list, e => e.tc[i]) / nvS : 0, b: nvA ? d3.sum(all, e => e.tc[i]) / nvA : 0})).sort((x, y) => y.b - x.b);
+  const mx = Math.max(.05, ...rows.flatMap(r => [r.p, r.b])) * 1.05;
+  $("#reasons").innerHTML = rows.map(r => `<button class="rrow" data-t="${r.i}" aria-pressed="${X.reason === r.i}">
+    <span class="n">${esc(SHORT[r.t])}<small>${esc(EX[r.t])}</small></span><span class="v num">${pct(r.p)}</span>
+    <span class="t"><span class="p" style="width:${r.p / mx * 100}%"></span><span class="a" style="left:${r.b / mx * 100}%"></span></span></button>`).join("");
+}
+$("#crave").addEventListener("click", ev => { const r = ev.target.closest(".crow"); if (!r) return; X.kind = X.kind === r.dataset.k ? null : r.dataset.k; xRender(); });
+$("#reasons").addEventListener("click", ev => { const r = ev.target.closest(".rrow"); if (!r) return; const t = +r.dataset.t; X.reason = X.reason === t ? null : t; xRender(); });
+$("#xstate").addEventListener("click", ev => { const b = ev.target.closest(".pchip"); if (!b) return; const c = b.dataset.x;
+  if (c === "r") { X.r = null; histMove(); } if (c === "k") X.kind = null; if (c === "p") X.reason = null; xRender(); });
+$(".presets").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; X.r = b.dataset.r ? b.dataset.r.split(",").map(Number) : null; histMove(); xRender(); });
+$("#bets").addEventListener("click", ev => { const b = ev.target.closest(".bet"); if (!b) return; showInFinder(); openSpot(b.dataset.id); });
+$("#toMap").addEventListener("click", () => { showInFinder(); });
+function showInFinder() {
+  // Copy the selection into the finder's filters so the map and list show exactly these places.
+  F.range = X.r ? [...X.r] : null; setWalk(30); setKind(X.kind || "all");
+  if (F.range) $$("#walkSeg button").forEach(x => x.setAttribute("aria-pressed", false));  // the chip shows the range instead
+  F.grades = new Set([0, 1, 2]); $$("#gradeSeg button").forEach(x => x.setAttribute("aria-pressed", true));
+  F.q = ""; $("#q").value = ""; F.hk = false; $("#hkChk").checked = false;
+  L.page = 0; L.open = null; map.removeLayer(openRing); render();
+  $(".filters").scrollIntoView({behavior: "smooth"});
+}
+new ResizeObserver(histSetup).observe($("#hist"));
+
 /* ---------- about: trend ---------- */
 (function trend(box, data) {
-  const draw = () => { const W = box.clientWidth, H = box.clientHeight; if (!W) return;
-    const m = {l: 34, r: 40, t: 8, b: 22}, x = d3.scaleLinear(d3.extent(data, d => d.year), [m.l, W - m.r]), y = d3.scaleLinear([.3, .6], [H - m.b, m.t]);
-    const svg = d3.select(box).html("").append("svg").attr("width", W).attr("height", H);
+  const draw = () => { const W = box.clientWidth, Ht = box.clientHeight; if (!W) return;
+    const lo = Math.floor(d3.min(data, d => Math.min(d.boston, d.campus)) * 10) / 10, hi = Math.ceil(d3.max(data, d => Math.max(d.boston, d.campus)) * 10) / 10;
+    const m = {l: 34, r: 40, t: 8, b: 22}, x = d3.scaleLinear(d3.extent(data, d => d.year), [m.l, W - m.r]), y = d3.scaleLinear([lo, hi], [Ht - m.b, m.t]);
+    const svg = d3.select(box).html("").append("svg").attr("width", W).attr("height", Ht);
     svg.append("g").attr("class", "ax grid").attr("transform", `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(3).tickFormat(d3.format(".0%")).tickSize(-(W - m.l - m.r)));
-    svg.append("g").attr("class", "ax").attr("transform", `translate(0,${H - m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? 4 : 8).tickFormat(d3.format("d")).tickSizeOuter(0));
+    svg.append("g").attr("class", "ax").attr("transform", `translate(0,${Ht - m.b})`).call(d3.axisBottom(x).ticks(W < 500 ? 4 : 8).tickFormat(d3.format("d")).tickSizeOuter(0));
     [["boston", "var(--ink)"], ["campus", "var(--gC)"]].forEach(([k, c]) => {
-      svg.append("path").attr("d", d3.line(d => x(d.year), d => y(d[k]))(data)).attr("fill", "none").attr("stroke", c).attr("stroke-width", 2.5);
-      const l = data[data.length - 1]; svg.append("text").attr("x", x(l.year) + 6).attr("y", y(l[k]) + 4).style("fill", c).style("font-weight", 500).text(pct(l[k])); });
+      svg.append("path").attr("d", d3.line(d => x(d.year), d => y(d[k]))(data)).attr("fill", "none").attr("stroke", c).attr("stroke-width", 2);
+      const l = data[data.length - 1]; svg.append("text").attr("x", x(l.year) + 6).attr("y", y(l[k]) + 4).style("fill", c).style("font-weight", 600).text(pct(l[k])); });
   };
   new ResizeObserver(draw).observe(box);
 })($("#trendA"), D.trend);
@@ -618,11 +695,11 @@ function route() {
   $("#find").hidden = about; $("#about").hidden = !about;
   $("#tabF").setAttribute("aria-current", about ? "false" : "page"); $("#tabA").setAttribute("aria-current", about ? "page" : "false");
   if (!about) setTimeout(() => map.invalidateSize(), 0);
-  if (location.hash !== "#compare") scrollTo(0, 0);
+  if (location.hash !== "#explore") scrollTo(0, 0);
 }
 addEventListener("hashchange", route);
 
-C = compute(); render(); route();
+render(); xRender(); route();
 }
 </script>
 </body>
