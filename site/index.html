@@ -71,6 +71,10 @@ input[type=search]{font:inherit;font-size:15px;border:1px solid var(--line);bord
 .leaflet-container{font:inherit}
 .maplegend{position:absolute;left:10px;bottom:24px;z-index:500;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:13px;display:grid;gap:4px}
 .maplegend div{display:flex;gap:8px;align-items:center}
+#legRows{display:grid;gap:4px}
+.maplegend .lseg button{min-height:26px;font-size:12px;padding:0 8px}
+.maplegend .lnote{font-size:11px;color:var(--ink2);max-width:15em;display:block;line-height:1.3}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid #fff;box-shadow:0 0 0 1px #bbb;flex:none}
 .mapwrap{position:relative}
 #panel{height:660px;display:flex;flex-direction:column}
 .phead{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
@@ -252,9 +256,8 @@ footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
     <div class="mapwrap">
       <div id="mapel" role="region" aria-label="Map of places to eat"></div>
       <div class="maplegend">
-        <div><span class="gr sm g0">A</span>Clean record</div>
-        <div><span class="gr sm g1">B</span>Some problems</div>
-        <div><span class="gr sm g2">C</span>Serious or repeated problems</div>
+        <div class="seg lseg" id="colorSeg" role="group" aria-label="Color dots by"><button data-c="grade" aria-pressed="true">3-year grade</button><button data-c="latest" aria-pressed="false">Latest inspection</button></div>
+        <div id="legRows"></div>
       </div>
     </div>
     <div id="panel" aria-live="polite"></div>
@@ -454,7 +457,7 @@ $("#osmN").textContent = EST.filter(e => e.cu).length;
 $("#hkN").textContent = EST.filter(e => e.hk).length;
 
 /* ---------- state ---------- */
-const F = {walk: 20, grades: new Set([0, 1, 2]), kind: "all", q: "", hk: false, range: null};
+const F = {walk: 20, grades: new Set([0, 1, 2]), kind: "all", q: "", hk: false, range: null, color: "grade"};
 const L = {sort: "best", page: 0, open: null, per: 7};
 const inBase = e => {
   if (!F.grades.has(e.g)) return false;
@@ -486,7 +489,7 @@ Lf.circleMarker(D.meta.nu, {radius: 7, color: card, weight: 2.5, fillColor: ink,
   .bindTooltip("Centennial Common", {permanent: true, direction: "right", offset: [8, 0]});
 const layer = Lf.layerGroup().addTo(map), markers = new Map();
 EST.forEach(e => {
-  const m = Lf.circleMarker([e.la, e.lo], {radius: 6, color: card, weight: 1, fillColor: GC[e.g], fillOpacity: 1});
+  const m = Lf.circleMarker([e.la, e.lo], {radius: 6, color: card, weight: 1, fillColor: GC[e.g], fillOpacity: 1});  // recolored in mapUpdate
   m.on("mouseover", ev => { setHover(e.id); showTip(ev.originalEvent, tipHtml(e)); });
   m.on("mouseout", () => { setHover(null); hideTip(); });
   m.on("click", () => openSpot(e.id));
@@ -495,14 +498,28 @@ EST.forEach(e => {
 const hovRing = Lf.circleMarker([0, 0], {radius: 11, weight: 2.5, color: ink, fill: false, interactive: false});
 const openRing = Lf.circleMarker([0, 0], {radius: 13, weight: 3.5, color: css("--blue"), fill: false, interactive: false});
 let lastFit = "";
+// Dot color: the 3-year grade (default) or the result of the latest inspection. 0 = good, 1 = middle, 2 = bad.
+const latestLv = e => e.last.o === "P" ? 0 : "FCH".includes(e.last.o) ? 2 : 1;
+const LATEST_C = [GC[0], "#9a958b", GC[2]];
+const dotLv = e => F.color === "latest" ? latestLv(e) : e.g;
+const dotCol = e => F.color === "latest" ? LATEST_C[latestLv(e)] : GC[e.g];
+function legend() {
+  $$("#colorSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === F.color));
+  $("#legRows").innerHTML = F.color === "latest"
+    ? `<div><span class="dot" style="background:${LATEST_C[0]}"></span>Passed its latest inspection</div><div><span class="dot" style="background:${LATEST_C[2]}"></span>Failed or closed at its latest inspection</div><div><span class="dot" style="background:${LATEST_C[1]}"></span>No pass/fail result yet</div><span class="lnote">One visit only. A place can pass today and still have a poor record.</span>`
+    : `<div><span class="gr sm g0">A</span>Clean record</div><div><span class="gr sm g1">B</span>Some problems</div><div><span class="gr sm g2">C</span>Serious or repeated problems</div><span class="lnote">Based on all inspections in 3 years, not only the latest one.</span>`;
+}
+let lastColor = "";
 function mapUpdate() {
+  const recolor = F.color !== lastColor; lastColor = F.color;
   markers.forEach((m, id) => {
     const on = C.baseSet.has(id);
+    if (recolor) m.setStyle({fillColor: dotCol(byId.get(id))});
     if (!on) { layer.removeLayer(m); return; }
     if (!layer.hasLayer(m)) layer.addLayer(m);
   });
-  // draw worst grades on top so a red dot is never hidden under a green one
-  [0, 1, 2].forEach(g => C.base.forEach(e => { if (e.g === g) markers.get(e.id).bringToFront(); }));
+  // draw the worst on top so a red dot is never hidden under a green one
+  [0, 1, 2].forEach(g => C.base.forEach(e => { if (dotLv(e) === g) markers.get(e.id).bringToFront(); }));
   const hi = F.range ? F.range[1] + .5 : F.walk, lo = F.range ? F.range[0] - .5 : 0;
   ring.setRadius(hi / 20 * 1609.34);
   if (lo > .5) ring2.setRadius(lo / 20 * 1609.34).addTo(map); else map.removeLayer(ring2);
@@ -511,7 +528,7 @@ function mapUpdate() {
     if (F.q && C.base.length) map.fitBounds(Lf.latLngBounds(C.base.map(e => [e.la, e.lo])).pad(.2), {maxZoom: 16});
     else if (!F.q) map.fitBounds(ring.getBounds(), {padding: [8, 8]}); }
 }
-const tipHtml = e => `<b>${esc(e.n)}</b>${e.sub ? `<br><span style="opacity:.8">${esc(e.sub)}</span>` : ""}<br>Grade ${GR[e.g]}: ${esc(e.why)}<br>${e.walk} min walk · last inspected ${fdate(e.last.d)} (${OUT[e.last.o].toLowerCase()})${e.top >= 0 ? `<br>Cited most for: ${esc(SHORT[TH[e.top]].toLowerCase())}` : ""}`;
+const tipHtml = e => `<b>${esc(e.n)}</b>${e.sub ? `<br><span style="opacity:.8">${esc(e.sub)}</span>` : ""}<br>3-year grade ${GR[e.g]}: ${esc(e.why)}<br>Latest inspection (${fdate(e.last.d)}): <b>${OUT[e.last.o].toLowerCase()}</b><br>${e.walk} min walk${e.top >= 0 ? `<br>Cited most for: ${esc(SHORT[TH[e.top]].toLowerCase())}` : ""}`;
 
 function setHover(id) {
   const e = id && byId.get(id);
@@ -544,7 +561,7 @@ function panel() {
     <div class="pbody">${rows.length ? rows.map(e => `<button class="spot" data-id="${esc(e.id)}">
       <span class="gr g${e.g}">${GR[e.g]}</span>
       <span><b>${esc(e.n)}${tags(e)}</b><span class="m">${e.sub ? esc(e.sub) + " · " : e.kind ? esc(e.kind) + " · " : ""}${e.walk} min walk · ${esc(e.a)}</span>
-        <span class="m">Last inspected ${fdate(e.last.d)}: <span style="color:${OUTC[e.last.o]};font-weight:600">${OUT[e.last.o].toLowerCase()}</span> · ${esc(e.why)}</span></span>
+        <span class="m">Latest inspection ${fdate(e.last.d)}: <span style="color:${OUTC[e.last.o]};font-weight:600">${OUT[e.last.o].toLowerCase()}</span> · ${esc(e.why)}</span></span>
       <span class="side num"><b>${e.vr.toFixed(1)}</b><br>violations per<br>routine visit</span></button>`).join("")
       : `<p class="none">Nothing matches. Try a longer walk, another craving, or remove a filter.</p>`}</div>
     <div class="pager"><span class="num">${n ? `${L.page * L.per + 1}–${Math.min(n, (L.page + 1) * L.per)} of ${n}` : "0"}</span>
@@ -571,7 +588,7 @@ function openSpot(id) {
   panelEl.innerHTML = `<div class="phead" style="display:block"><button class="back">← Back to list</button>
       <div class="dtop"><span class="gr lg g${e.g}">${GR[e.g]}</span><div><h3>${esc(e.n)}</h3>
       <div style="color:var(--ink2);font-size:14px;margin-top:4px">${e.sub ? esc(e.sub) + " · " : ""}${esc(e.a)}${e.kind ? " · " + esc(e.kind) : ""} · ${e.walk} min walk${tags(e)}</div>${e.ln ? `<div style="color:var(--ink2);font-size:12px;margin-top:2px">Listed by the city as “${esc(e.ln)}”</div>` : ""}</div></div>
-      <div class="callout"><b>Why ${GR[e.g]}:</b> ${esc(e.why)}.${e.cur === "F" ? " Its most recent inspection was a fail and it hasn't been rechecked yet." : ""}</div></div>
+      <div class="callout"><b>Why ${GR[e.g]}:</b> ${esc(e.why)}.${e.cur === "F" ? " Its most recent inspection was a fail and it hasn't been rechecked yet." : ""}${e.g > 0 && e.last.o === "P" ? ` It passed its latest inspection on ${fdate(e.last.d)}, but the grade looks at all 3 years.` : ""}${e.g === 0 && e.rf ? " Its earlier fails were for minor issues, fixed by the follow-up visit." : ""}</div></div>
     <div class="pbody">
       <div class="stats4 num"><div><b>${e.nr}</b><span>routine inspections</span></div><div><b style="color:${e.rf ? "var(--gC)" : "inherit"}">${e.rf}</b><span>of them failed</span></div>
         <div><b style="color:${e.f3 ? "var(--gC)" : "inherit"}">${e.f3}</b><span>with food-poisoning risk</span></div><div><b style="color:${e.nc + e.nh ? "var(--gC)" : "inherit"}">${e.nc + e.nh}</b><span>closures or hearings</span></div></div>
@@ -612,6 +629,8 @@ $("#walkSeg").addEventListener("click", ev => { const b = ev.target.closest("but
 $("#gradeSeg").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; const g = +b.dataset.g;
   F.grades.has(g) ? F.grades.delete(g) : F.grades.add(g); if (!F.grades.size) F.grades.add(g);
   $$("#gradeSeg button").forEach(x => x.setAttribute("aria-pressed", F.grades.has(+x.dataset.g))); L.page = 0; closeIfHidden(); schedule(); });
+$("#colorSeg").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; F.color = b.dataset.c; legend(); mapUpdate(); });
+legend();
 $("#hkChk").addEventListener("change", ev => { F.hk = ev.target.checked; L.page = 0; closeIfHidden(); schedule(); });
 let qT; $("#q").addEventListener("input", ev => { clearTimeout(qT); qT = setTimeout(() => { F.q = ev.target.value; L.page = 0; schedule(); }, 180); });
 function closeIfHidden() { if (L.open && !inBase(byId.get(L.open))) closeSpot(); }
