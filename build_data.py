@@ -30,6 +30,13 @@ INSP = ROOT / "data/food_establishment_inspections.csv"
 LIC = ROOT / "data/active_food_establishment_licenses.csv"
 OSM = ROOT / "data/osm_food_places.json"
 HUSKY = ROOT / "data/husky_card_vendors.csv"
+REVIEW = ROOT / "data/place_review.csv"  # hand review: real names for institutional licenses, non-restaurants removed
+# Whole addresses that are never a walk-in restaurant.
+NOT_RESTAURANT_ADDR = {
+    "4 Jersey St": "Fenway Park stands",
+    "2 Lansdowne St": "MGM Music Hall bars",
+    "94 Shirley St": "delivery-only commissary kitchens",
+}
 FOLLOWUP_DAYS = 60        # a visit within this many days of a failed one is a follow-up, not routine
 OUT = ROOT / "site/data.js"
 
@@ -221,10 +228,19 @@ def main():
     husky = pd.read_csv(HUSKY)
     husky["key"], husky["nm"] = husky["address"].map(street_key), husky["name"].map(norm)
     n_osm = n_husky = 0
+    review = pd.read_csv(REVIEW, dtype=str, comment="#").fillna("").set_index("id")
+    dropped = {}
 
     est = []
     for lid, g in w.sort_values("dt").groupby("licenseno"):
         L, vg = last.loc[lid], viol_by.get(lid)
+        addr0 = title(L["address"]) if pd.notna(L["address"]) else ""
+        rv = review.loc[lid] if lid in review.index else None
+        why_out = NOT_RESTAURANT_ADDR.get(re.sub(r"\s+Av$", " Ave", addr0)) or NOT_RESTAURANT_ADDR.get(addr0)
+        if rv is not None and rv["action"] == "exclude": why_out = rv["note"]
+        if why_out:
+            dropped[why_out] = dropped.get(why_out, 0) + 1
+            continue
         visits = []
         for r in g.itertuples():
             v = {"d": r.dt.strftime("%Y-%m-%d"), "o": r.outcome[0], "s": [r.s1, r.s2, r.s3]}  # o: P F C H O
@@ -266,8 +282,13 @@ def main():
             if o["hal"]: e["hal"] = 1
             if o["hrs"]: e["hrs"] = o["hrs"]
         if hus: e["hk"] = 1
+        if rv is not None and rv["action"] == "rename":
+            e["ln"], e["n"], e["sub"] = e["n"], rv["name"], rv["note"]  # ln = name on the city license
         est.append(e)
     print("violation types:", len(keymeta), "| establishments:", len(est), "| OSM matches:", n_osm, "| Husky Card:", n_husky)
+    print("left out as not a restaurant:", sum(dropped.values()), dict(sorted(dropped.items(), key=lambda x: -x[1])[:8]))
+    unused = set(review.index) - set(w["licenseno"])
+    if unused: print("review ids not in the window:", sorted(unused))
     print("grades:", pd.Series([e["t"] for e in est]).value_counts().sort_index().to_dict())
 
     data = {

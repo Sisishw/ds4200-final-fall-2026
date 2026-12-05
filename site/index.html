@@ -315,7 +315,6 @@ footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
         <h3 style="margin-top:18px">Narrow it down</h3>
         <div class="fgroup" style="margin-top:6px"><span>Food type</span><select id="rKind"></select></div>
         <label class="chk"><input type="checkbox" id="rHk"> Takes Husky Card</label>
-        <label class="chk"><input type="checkbox" id="rAll"> Include hotels, bars and office cafés</label>
         <p class="muted" style="font-size:13px;margin-top:10px">Only places with at least 3 routine inspections are ranked, so one lucky visit can't put a place on top. C-graded places are left out, however close they are.</p>
       </aside>
       <div class="rmain">
@@ -368,7 +367,8 @@ footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
     <li>Treated closures (including voluntary closures and permit suspensions) and referrals to a city hearing as the most serious outcomes.</li>
     <li>Split visits into routine inspections and follow-ups, so a place isn't credited for passing its own re-check.</li>
     <li>Sorted about 300 violation codes into 7 plain reasons, such as pests or food temperature.</li>
-    <li>Kept places with an active license and an inspection since <span class="from"></span>. Left out private clubs, corporate cafeterias, and Fenway Park's game-day concession stands.</li>
+    <li>Kept places with an active license and an inspection since <span class="from"></span>. Checked every name by hand and kept only places the public can walk into and eat. We left out private clubs, office and hospital cafeterias, hotel kitchens and room service, other universities' dining halls, ticketed venues (Fenway Park, MGM Music Hall, museums, theaters), nightclubs and delivery-only kitchens: 248 licenses in all. Every decision is listed in data/place_review.csv.</li>
+    <li>Where the city lists a building instead of the restaurant, for example "Northeastern University-Snell Library", we show the real name (Equator Coffees), using Northeastern's own vendor list. The city's name still appears on each place's page.</li>
     <li>Walking time is straight-line distance from Centennial Common at 20 minutes per mile, so real routes take a bit longer.</li>
     <li>Built with Python (pandas) for the data, D3 for the charts, brushing and linking, and Leaflet for the map.</li></ol></div></div>
   <div class="arow"><h2>What it can't tell you</h2><div><ul>
@@ -433,15 +433,14 @@ const KINDS = [
 ];
 const KL = Object.fromEntries(KINDS.map(([k, n]) => [k, n]));
 const PRIVATE = /\bclub\b|\bflik\b|sodexo|aramark|cafeteria|commissary|catering|employee/i;
-const VENUE = /^4 Jersey St/i;  // Fenway Park: ~55 game-day concession stands at one address
 const FOOD = new Set(["FS", "FT", "MFW"]);
-const EST = D.est.filter(e => e.mi != null && e.mi <= 1.5 && e.la != null && !PRIVATE.test(e.n) && !VENUE.test(e.a) && (FOOD.has(e.c) || e.c === "RF"));
+const EST = D.est.filter(e => e.mi != null && e.mi <= 1.5 && e.la != null && !PRIVATE.test(e.n) && (FOOD.has(e.c) || e.c === "RF"));
 const byId = new Map(EST.map(e => [e.id, e]));
 EST.forEach(e => {
   e.g = e.t;
   e.walk = Math.max(1, Math.round(e.mi * 20));
   const cu = e.cu || [];
-  e.kinds = new Set(KINDS.filter(([k, , r, c]) => r.test(e.n) || c.some(x => cu.includes(x))).map(([k]) => k));
+  e.kinds = new Set(KINDS.filter(([k, , r, c]) => r.test(e.n + " " + (e.sub || "")) || c.some(x => cu.includes(x))).map(([k]) => k));
   if (e.veg) e.kinds.add("healthy");
   if (e.c === "MFW") e.kinds.add("quick");
   const main = KINDS.find(([k]) => e.kinds.has(k) && k !== "quick" && k !== "healthy") || KINDS.find(([k]) => e.kinds.has(k));
@@ -512,7 +511,7 @@ function mapUpdate() {
     if (F.q && C.base.length) map.fitBounds(Lf.latLngBounds(C.base.map(e => [e.la, e.lo])).pad(.2), {maxZoom: 16});
     else if (!F.q) map.fitBounds(ring.getBounds(), {padding: [8, 8]}); }
 }
-const tipHtml = e => `<b>${esc(e.n)}</b><br>Grade ${GR[e.g]}: ${esc(e.why)}<br>${e.walk} min walk · last inspected ${fdate(e.last.d)} (${OUT[e.last.o].toLowerCase()})${e.top >= 0 ? `<br>Cited most for: ${esc(SHORT[TH[e.top]].toLowerCase())}` : ""}`;
+const tipHtml = e => `<b>${esc(e.n)}</b>${e.sub ? `<br><span style="opacity:.8">${esc(e.sub)}</span>` : ""}<br>Grade ${GR[e.g]}: ${esc(e.why)}<br>${e.walk} min walk · last inspected ${fdate(e.last.d)} (${OUT[e.last.o].toLowerCase()})${e.top >= 0 ? `<br>Cited most for: ${esc(SHORT[TH[e.top]].toLowerCase())}` : ""}`;
 
 function setHover(id) {
   const e = id && byId.get(id);
@@ -544,7 +543,7 @@ function panel() {
       <label style="font-size:14px">Sort <select id="sortSel"><option value="best">Best record</option><option value="close">Closest</option><option value="recent">Latest inspection</option></select></label></div>
     <div class="pbody">${rows.length ? rows.map(e => `<button class="spot" data-id="${esc(e.id)}">
       <span class="gr g${e.g}">${GR[e.g]}</span>
-      <span><b>${esc(e.n)}${tags(e)}</b><span class="m">${e.kind ? esc(e.kind) + " · " : ""}${e.walk} min walk · ${esc(e.a)}</span>
+      <span><b>${esc(e.n)}${tags(e)}</b><span class="m">${e.sub ? esc(e.sub) + " · " : e.kind ? esc(e.kind) + " · " : ""}${e.walk} min walk · ${esc(e.a)}</span>
         <span class="m">Last inspected ${fdate(e.last.d)}: <span style="color:${OUTC[e.last.o]};font-weight:600">${OUT[e.last.o].toLowerCase()}</span> · ${esc(e.why)}</span></span>
       <span class="side num"><b>${e.vr.toFixed(1)}</b><br>violations per<br>routine visit</span></button>`).join("")
       : `<p class="none">Nothing matches. Try a longer walk, another craving, or remove a filter.</p>`}</div>
@@ -571,7 +570,7 @@ function openSpot(id) {
   const order = TH.map((t, i) => i).filter(i => e.tc[i]).sort((a, b) => e.tc[b] - e.tc[a]), wmax = Math.max(1, ...e.tc);
   panelEl.innerHTML = `<div class="phead" style="display:block"><button class="back">← Back to list</button>
       <div class="dtop"><span class="gr lg g${e.g}">${GR[e.g]}</span><div><h3>${esc(e.n)}</h3>
-      <div style="color:var(--ink2);font-size:14px;margin-top:4px">${esc(e.a)}${e.kind ? " · " + esc(e.kind) : ""} · ${e.walk} min walk${tags(e)}</div></div></div>
+      <div style="color:var(--ink2);font-size:14px;margin-top:4px">${e.sub ? esc(e.sub) + " · " : ""}${esc(e.a)}${e.kind ? " · " + esc(e.kind) : ""} · ${e.walk} min walk${tags(e)}</div>${e.ln ? `<div style="color:var(--ink2);font-size:12px;margin-top:2px">Listed by the city as “${esc(e.ln)}”</div>` : ""}</div></div>
       <div class="callout"><b>Why ${GR[e.g]}:</b> ${esc(e.why)}.${e.cur === "F" ? " Its most recent inspection was a fail and it hasn't been rechecked yet." : ""}</div></div>
     <div class="pbody">
       <div class="stats4 num"><div><b>${e.nr}</b><span>routine inspections</span></div><div><b style="color:${e.rf ? "var(--gC)" : "inherit"}">${e.rf}</b><span>of them failed</span></div>
@@ -749,16 +748,13 @@ RU.forEach(e => {
   const ws = RU.map(e => e.wv).sort(d3.ascending), n = ws.length;
   RU.forEach(e => { const lo = d3.bisectLeft(ws, e.wv), hi = d3.bisectRight(ws, e.wv); e.cS = 100 * (n - hi + (hi - lo - 1) / 2) / Math.max(1, n - 1); });
 }
-// Hidden by default: places a student can't usually walk into for a meal (hotel amenities, bars, office canteens).
-const NOTSTUDENT = /hotel|\binn\b|pool|lobby|roof ?top|music hall|lounge|sheraton|marriott|hilton|westin|hyatt|residence|suites?\b|ballroom|banquet|\bbar\b|tavern|\bpub\b|nightclub|@|financial|insurance|\bllp\b|corporate/i;
-RU.forEach(e => e.ns = NOTSTUDENT.test(e.n));
-const R = {w: {S: 5, R: 3, C: 2}, kind: "all", hk: false, all: false, n: 15};
+const R = {w: {S: 5, R: 3, C: 2}, kind: "all", hk: false, n: 15};
 const ROWH = 46;
 $("#rKind").innerHTML = [["all", "Anything"], ...KINDS.map(([k, n]) => [k, n])].map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("");
 function rankRender() {
   const tw = R.w.S + R.w.R + R.w.C || 1;
   ["S", "R", "C"].forEach(k => { $("#w" + k).value = R.w[k]; $("#w" + k + "v").textContent = Math.round(R.w[k] / tw * 100) + "%"; });
-  const list = RU.filter(e => (R.kind === "all" || e.kinds.has(R.kind)) && (!R.hk || e.hk) && (R.all || !e.ns));
+  const list = RU.filter(e => (R.kind === "all" || e.kinds.has(R.kind)) && (!R.hk || e.hk));
   list.forEach(e => { e.pts = {S: e.cS * R.w.S / tw, R: e.cR * R.w.R / tw, C: e.cC * R.w.C / tw}; e.score = e.pts.S + e.pts.R + e.pts.C; });
   list.sort((a, b) => b.score - a.score || a.walk - b.walk);
   const top = list.slice(0, R.n), shown = new Set(top.map(e => e.id)), box = $("#rlist");
@@ -772,7 +768,7 @@ function rankRender() {
     if (!r) {
       r = document.createElement("button"); r.className = "rrank"; r.dataset.id = e.id; r.setAttribute("role", "listitem");
       r.style.transform = `translateY(${(i + .4) * ROWH}px)`; r.style.opacity = 0;
-      r.innerHTML = `<span class="pos"></span><span class="gr sm g${e.g}">${GR[e.g]}</span><span class="nm"><b>${esc(e.n)}${tags(e)}</b><small>${e.kind ? esc(e.kind) + " · " : ""}${e.walk} min walk</small></span>
+      r.innerHTML = `<span class="pos"></span><span class="gr sm g${e.g}">${GR[e.g]}</span><span class="nm"><b>${esc(e.n)}${tags(e)}</b><small>${e.sub ? esc(e.sub) + " · " : e.kind ? esc(e.kind) + " · " : ""}${e.walk} min walk</small></span>
         <span class="track">${COMP.map(([k]) => `<span data-k="${k}" style="background:var(--c${k});width:0"></span>`).join("")}</span><span class="sc"></span>`;
       box.appendChild(r); r.offsetWidth;
     }
@@ -799,7 +795,6 @@ $("#rlist").addEventListener("click", ev => { const r = ev.target.closest(".rran
 $("#rPresets").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; [R.w.S, R.w.R, R.w.C] = b.dataset.w.split(",").map(Number); rankRender(); });
 $("#rKind").addEventListener("change", ev => { R.kind = ev.target.value; rankRender(); });
 $("#rHk").addEventListener("change", ev => { R.hk = ev.target.checked; rankRender(); });
-$("#rAll").addEventListener("change", ev => { R.all = ev.target.checked; rankRender(); });
 $("#rMore").addEventListener("click", () => { R.n = R.n > 15 ? 15 : 30; rankRender(); });
 rankRender();
 

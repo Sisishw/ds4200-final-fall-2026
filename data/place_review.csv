@@ -1,0 +1,190 @@
+id,action,name,note
+# Hand review of every license whose name doesn't read as a public restaurant (Dec 2026).
+# action: rename = show the real restaurant name; exclude = not a place the public can walk in and eat.
+# Northeastern names come from Husky Card Services' on-campus vendor list (huskycard.northeastern.edu/on-campus-vendors).
+# Whole addresses are also excluded in build_data.py: 4 Jersey St (Fenway Park stands), 2 Lansdowne St (MGM Music Hall bars), 94 Shirley St (delivery-only commissary kitchens).
+21845,rename,Equator Coffees,Snell Library · Northeastern
+434975,rename,Starbucks & Modern Market,Churchill Hall · Northeastern
+20098,rename,Subway,Ryder Hall · Northeastern
+18658,rename,Curry Student Center food court,"Popeyes, The Halal Shack, Choolaah, Sal's Pizza, Juicy Greens, D'Angelo's, Starbucks · Northeastern"
+19006,rename,The Eatery at Stetson East,Dining hall · Northeastern
+21983,rename,Kigo Kitchen & Outtakes at Stetson West,Dining hall · Northeastern
+31773,rename,United Table at International Village,Dining hall · Northeastern
+33011,rename,The Market Cafe,International Village · Northeastern
+537896,rename,Campus Roots & The Market,60 Belvidere · Northeastern
+481084,exclude,,Northeastern Faculty Club (members only)
+22285,exclude,,Condominium kitchen
+385546,rename,OAK Long Bar + Kitchen,Fairmont Copley Plaza
+583463,rename,Forty Dalton,Hilton Boston Back Bay
+23572,rename,Bar 10,Westin Copley Place
+523579,rename,Café Pastel,Raffles Boston
+89888,rename,Basho Japanese Sushi,BU George Sherman Union
+20734,rename,Einstein Bros. Bagels,Boston University
+20444,rename,Starbucks & Breadwinners,BU Questrom School of Business
+32907,rename,Newsfeed Cafe,Boston Public Library
+18117,exclude,,Private club
+18350,exclude,,Private club
+18352,exclude,,Private club
+18354,exclude,,Private club
+18356,exclude,,Private club
+18588,exclude,,Private club
+526305,exclude,,Private club catering kitchen
+526306,exclude,,Private club rooftop bar
+24708,exclude,,Youth club kitchen
+446012,exclude,,Hotel members' lounge
+565069,exclude,,Office building club
+126243,exclude,,Law-firm staff cafeteria
+127874,exclude,,Office staff cafeteria
+366618,exclude,,Law-firm staff cafeteria
+451299,exclude,,Office staff cafeteria
+465753,exclude,,Office staff cafeteria
+530633,exclude,,Office staff cafeteria
+624620,exclude,,Office staff cafeteria
+599537,exclude,,Office staff cafeteria
+549445,exclude,,Office staff cafeteria
+519506,exclude,,Office staff cafeteria
+519511,exclude,,Office staff cafeteria
+123567,exclude,,Office staff cafeteria
+561349,exclude,,Office staff cafeteria
+345481,exclude,,Office staff cafeteria
+455586,exclude,,Office staff cafeteria
+400533,exclude,,Office tower sky lobby cafe
+146976,exclude,,Hotel rooftop bar
+169037,exclude,,Hotel kitchen (room service)
+170297,exclude,,Hotel kitchen
+18140,exclude,,Hotel kitchen
+18614,exclude,,Hotel kitchen
+19114,exclude,,Hotel kitchen
+21472,exclude,,Hotel kitchen
+23232,exclude,,Hotel breakfast
+23578,exclude,,Hotel kitchen
+23574,exclude,,Hotel kitchen
+90776,exclude,,Hotel lobby market
+31220,exclude,,Hotel breakfast
+346003,exclude,,Hotel breakfast
+78341,exclude,,Hotel breakfast
+480768,exclude,,Hotel pool bar
+490390,exclude,,Hotel kitchen
+490387,exclude,,Hotel kitchen
+519755,exclude,,Hotel kitchen
+596492,exclude,,Hotel kitchen
+597176,exclude,,Hotel lounge
+597183,exclude,,Hotel room service and staff cafeteria
+597185,exclude,,Hotel kitchen
+602052,exclude,,Hotel bar
+627785,exclude,,Hotel breakfast
+583467,exclude,,Hotel staff cafeteria
+583469,exclude,,Hotel lobby bar
+415045,exclude,,Hotel banquet and room service
+415048,exclude,,Hotel bar
+422129,exclude,,Hotel banquet kitchen
+422130,exclude,,Hotel bar
+467578,exclude,,Hotel lounge
+523583,exclude,,Hotel bar
+523586,exclude,,Hotel staff cafeteria
+523581,exclude,,Hotel bar
+523582,exclude,,Hotel bar
+542573,exclude,,Hotel bar (same kitchen as La Padrona)
+569904,exclude,,Hotel rooftop bar
+576672,exclude,,Hotel staff cafeteria
+74590,exclude,,Hotel staff cafeteria
+74592,exclude,,Hotel banquet and room service
+20194,exclude,,Hotel kitchen
+311831,exclude,,Hotel kitchen
+431256,exclude,,Hotel lounge
+18057,exclude,,Function-room kitchen
+18544,exclude,,Hospital cafeteria
+18886,exclude,,Hospital cafeteria
+25986,exclude,,Hospital cafe
+26029,exclude,,Hospital cafeteria
+26033,exclude,,Hospital cafeteria
+21931,exclude,,Hospital cafe
+381967,exclude,,Hospital cafeteria
+67365,exclude,,Hospital cafeteria
+173505,exclude,,Hospital cafe
+414045,exclude,,Medical school library cafe
+546530,exclude,,Hospital Starbucks (inside hospital)
+627895,exclude,,Hospital coffee cart
+606835,exclude,,Hospital sushi kiosk
+138470,exclude,,Hospital pop-up truck
+571241,exclude,,Mental health center kitchen
+18727,exclude,,Hospital cafeteria
+80711,exclude,,Hospital cafe
+202134,exclude,,Hospital cafe
+23921,exclude,,Medical school cafe
+92415,exclude,,Hospital research building cafe
+413582,exclude,,Sushi counter inside a supermarket
+19339,exclude,,Other university's dining hall
+19344,exclude,,Other university's pub
+19354,exclude,,Other university's food court kitchen
+19666,exclude,,Other university's cafeteria
+20052,exclude,,Other university's dining hall
+27926,exclude,,Other university's cafe
+20446,exclude,,Other university's conference kitchen
+22460,exclude,,Other university's kitchen
+20588,exclude,,Other university's dining hall
+20692,exclude,,Other university's dining hall
+28929,exclude,,Other university's dining hall
+454384,exclude,,Other university's cafe
+456842,exclude,,Other university's Starbucks (inside campus building)
+608723,exclude,,Other university's sushi kiosk
+456840,exclude,,Other university's cafe
+73444,exclude,,Other university's cafe
+73675,exclude,,Other university's cafe
+364821,exclude,,Other university's cafe
+364825,exclude,,Other university's cafe
+364830,exclude,,Other university's dining hall
+403740,exclude,,Other university's cafe
+77076,exclude,,Other university's dining hall
+77079,exclude,,Other university's dining hall
+86666,exclude,,Other university's dining hall
+522718,exclude,,Other university's cafe
+604195,exclude,,School kitchen
+341773,exclude,,Other university's cafe
+454399,exclude,,Other university's cafe
+454397,exclude,,Other university's Dunkin' (inside campus building)
+23756,exclude,,Other university's dining hall
+18766,exclude,,Concert hall concessions
+30417,exclude,,Comedy club
+74267,exclude,,Nightclub
+76134,exclude,,Nightclub
+631742,exclude,,Theater concessions
+627881,exclude,,Museum restaurant (admission required)
+627882,exclude,,Museum cafeteria (admission required)
+627883,exclude,,Museum cafeteria (admission required)
+627885,exclude,,Museum restaurant (admission required)
+74435,exclude,,Museum cafe (admission required)
+68081,exclude,,Convention center kitchen
+32909,exclude,,Library catering kitchen
+590343,exclude,,Concert venue
+24983,exclude,,Theater concessions
+18517,exclude,,Comedy venue
+20680,exclude,,Nightclub
+19264,exclude,,Nightclub
+18622,exclude,,Nightclub
+20504,exclude,,Nightclub
+592784,exclude,,21+ mini-golf bar
+552689,exclude,,Bowling alley
+22553,exclude,,Bowling and nightclub
+634136,exclude,,Bar inside a hotel
+360706,exclude,,Gym smoothie bar
+572233,exclude,,Gym cafe
+619220,exclude,,Bar inside a food hall
+619221,exclude,,Bar inside a food hall
+594001,exclude,,Beer garden trailer
+594002,exclude,,Beer garden trailer
+594016,exclude,,Beer garden trailer
+594017,exclude,,Beer garden trailer
+594018,exclude,,Beer garden trailer
+18768,exclude,,Jazz club
+395680,exclude,,Church kitchen
+20419,exclude,,Community center kitchen
+84937,exclude,,Culinary job-training kitchen
+22578,exclude,,Assisted living kitchen
+20417,exclude,,Free-meal program
+545205,exclude,,Guest house breakfast
+545207,exclude,,Bed and breakfast
+577231,exclude,,Utility office staff cafe
+606021,exclude,,Other college's cafe
+23923,exclude,,Medical school cafe
+24597,exclude,,Hotel cafe
