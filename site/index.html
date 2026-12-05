@@ -176,6 +176,35 @@ svg text{font-family:"Source Sans 3",sans-serif;font-size:12px;fill:var(--ink2)}
 .tip{position:fixed;pointer-events:none;z-index:2000;background:#222;color:#fff;font-size:13px;line-height:1.4;padding:7px 10px;border-radius:4px;max-width:260px;opacity:0;transition:opacity .1s}
 footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
 
+/* ranking section; component colors validated for CVD separation in this stacking order */
+:root{--cS:#2a78b8;--cR:#d0832b;--cC:#7f5aa8}
+.rank{margin-top:44px}
+.rgrid{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.rctl{padding:16px 18px;border-right:1px solid var(--line);background:#fcfbf8}
+.rctl h3{font-size:17px}
+.slider{margin-top:12px}
+.slider label{display:flex;align-items:center;gap:7px;font-weight:600;font-size:15px}
+.slider label b{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink2);font-size:13px}
+.slider input{width:100%;margin:4px 0 0}
+.slider small{display:block;font-size:12px;color:var(--ink2);line-height:1.35}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px}
+.rctl select{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:4px;background:var(--card);padding:4px 6px;color:var(--ink)}
+.rmain{padding:16px 18px}
+.rhead,.rrank{display:grid;grid-template-columns:2em 24px minmax(0,15em) minmax(0,1fr) 2.6em;gap:10px;align-items:center}
+.rhead{font-size:12px;color:var(--ink2);padding:0 6px 6px;border-bottom:1px solid var(--line)}
+.rlist{position:relative}
+.rrank{position:absolute;left:0;right:0;height:46px;padding:0 6px;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;cursor:pointer;transition:transform .45s ease,opacity .3s}
+.rrank:hover{background:#f6f4ee}
+.rrank .pos{font-size:15px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+.rrank .nm b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrank .nm small{display:block;font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rrank .track{position:relative;height:16px;background:var(--rule);border-radius:3px;display:flex;overflow:hidden}
+.rrank .track span{height:100%;transition:width .45s ease;box-shadow:inset -2px 0 0 #fff}
+.rrank .track span:last-child{border-radius:0 4px 4px 0}
+.rrank .sc{text-align:right;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.rrank.top .pos{color:var(--ink)}
+@media(max-width:860px){.rgrid{grid-template-columns:minmax(0,1fr)}.rctl{border-right:0;border-bottom:1px solid var(--line)}.rhead .key{display:none}.rhead,.rrank{grid-template-columns:1.4em 20px minmax(0,1fr) minmax(0,4.5em) 2.1em;gap:6px}.rmain{padding:12px 10px}}
+
 /* about */
 .about{max-width:1060px}
 .about .lead{padding:30px 0 20px;border-bottom:1px solid var(--line)}
@@ -267,6 +296,37 @@ footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
       </section>
     </div>
   </section>
+
+  <section class="rank" id="rank">
+    <div class="shead">
+      <h2>So which place is best overall?</h2>
+      <p>Each place gets a score out of 100 built from three things: how clean its inspections were, how reliably it passes, and how close it is. Tell us what matters to you and the ranking reorders. Each bar shows where a place's points come from.</p>
+    </div>
+    <div class="rgrid">
+      <aside class="rctl">
+        <h3>What matters to you?</h3>
+        <div class="slider"><label for="wS"><i class="sw" style="background:var(--cS)"></i>Clean inspections <b id="wSv"></b></label><input type="range" id="wS" min="0" max="10" value="5">
+          <small>Fewest violations per routine visit, with food-poisoning risks counted 5×. Shown as better than X% of places.</small></div>
+        <div class="slider"><label for="wR"><i class="sw" style="background:var(--cR)"></i>Passes reliably <b id="wRv"></b></label><input type="range" id="wR" min="0" max="10" value="3">
+          <small>Share of routine inspections passed. Each closure or city hearing takes off 25 points.</small></div>
+        <div class="slider"><label for="wC"><i class="sw" style="background:var(--cC)"></i>Close to campus <b id="wCv"></b></label><input type="range" id="wC" min="0" max="10" value="2">
+          <small>100 at a 1-minute walk, down to 0 at 30 minutes.</small></div>
+        <div class="presets" id="rPresets"><button data-w="5,3,2">Balanced</button><button data-w="8,2,0">Safety first</button><button data-w="4,2,6">Between classes</button></div>
+        <h3 style="margin-top:18px">Narrow it down</h3>
+        <div class="fgroup" style="margin-top:6px"><span>Food type</span><select id="rKind"></select></div>
+        <label class="chk"><input type="checkbox" id="rHk"> Takes Husky Card</label>
+        <label class="chk"><input type="checkbox" id="rAll"> Include hotels, bars and office cafés</label>
+        <p class="muted" style="font-size:13px;margin-top:10px">Only places with at least 3 routine inspections are ranked, so one lucky visit can't put a place on top. C-graded places are left out, however close they are.</p>
+      </aside>
+      <div class="rmain">
+        <p class="big" id="rTop"></p>
+        <div class="rhead"><span>#</span><span></span><span>Place</span>
+          <span class="key" style="margin:0"><span><i style="background:var(--cS)"></i>Clean inspections</span><span><i style="background:var(--cR)"></i>Passes reliably</span><span><i style="background:var(--cC)"></i>Close to campus</span></span><span style="text-align:right">Score</span></div>
+        <div class="rlist" id="rlist" role="list"></div>
+        <button class="btn ghost" id="rMore">Show top 30</button>
+      </div>
+    </div>
+  </section>
   <footer>Data: City of Boston inspections (Analyze Boston), through <span class="thru"></span>; cuisine and hours from OpenStreetMap; Husky Card vendors from Northeastern Husky Card Services. Grades are our own summary of past inspections, not an official rating, and they don't tell you how a place is doing today.<br>DS 4200 · Fall 2026 · Shuhan (Sisi) Wang, Udhaya Bhuvanesh, Colombe Akpaca, Sahasra Bhrugumalla</footer>
 </div></main>
 
@@ -295,7 +355,8 @@ footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
     <li>Set how far you'll walk, what you're craving, and which grades to show. Tick <b>Takes Husky Card</b> to see only meal-plan vendors.</li>
     <li>Browse the list next to the map. Sort by best record, closest, or most recently inspected.</li>
     <li>Click a place to see every inspection and what the inspector wrote.</li>
-    <li>In <b>Is it worth the walk?</b>, drag across the walking-time chart to choose a range. The summary, the best bets, the food-type chart and the problems chart all update to show only that range. Click a food type or a problem to narrow it further, then press <b>Show these on the map</b>.</li></ol></div></div>
+    <li>In <b>Is it worth the walk?</b>, drag across the walking-time chart to choose a range. The summary, the best bets, the food-type chart and the problems chart all update to show only that range. Click a food type or a problem to narrow it further, then press <b>Show these on the map</b>.</li>
+    <li>In <b>So which place is best overall?</b>, move the three sliders to say how much you care about clean inspections, passing reliably, and being close. The top 15 reorder live, and each bar shows how many points come from each part. Hover a bar for the math; click a row to open that place.</li></ol></div></div>
   <div class="arow"><h2>The data</h2><div><ul>
     <li><a href="https://data.boston.gov/dataset/food-establishment-inspections">Food Establishment Inspections</a>, Analyze Boston: one row per violation, through <span class="thru"></span>.</li>
     <li><a href="https://data.boston.gov/dataset/active-food-establishment-licenses">Active Food Establishment Licenses</a>, Analyze Boston: map locations.</li>
@@ -673,6 +734,74 @@ function showInFinder() {
   $(".filters").scrollIntoView({behavior: "smooth"});
 }
 new ResizeObserver(histSetup).observe($("#hist"));
+
+/* ---------- "Which place is best overall?": weighted ranking ---------- */
+// Ranked: places to eat within 30 min, graded A or B, with at least 3 routine inspections.
+const RU = XU.filter(e => e.nr >= 3 && e.g < 2);  // C grades (serious or repeated problems) never rank, whatever the weights
+const COMP = [["S", "Clean inspections", "var(--cS)"], ["R", "Passes reliably", "var(--cR)"], ["C", "Close to campus", "var(--cC)"]];
+RU.forEach(e => {
+  const rv = e.h.filter(v => v.r);  // routine visits only; follow-ups would flatter places that fail and fix
+  e.wv = d3.mean(rv, v => v.s[0] + 3 * v.s[1] + 5 * v.s[2]);
+  e.cR = Math.max(0, 100 * (e.nr - e.rf) / e.nr - 25 * (e.nc + e.nh));
+  e.cC = 100 * (1 - (e.walk - 1) / 29);
+});
+{ // clean-inspection score = percentile: share of ranked places with a worse (higher) weighted violation rate, ties count half
+  const ws = RU.map(e => e.wv).sort(d3.ascending), n = ws.length;
+  RU.forEach(e => { const lo = d3.bisectLeft(ws, e.wv), hi = d3.bisectRight(ws, e.wv); e.cS = 100 * (n - hi + (hi - lo - 1) / 2) / Math.max(1, n - 1); });
+}
+// Hidden by default: places a student can't usually walk into for a meal (hotel amenities, bars, office canteens).
+const NOTSTUDENT = /hotel|\binn\b|pool|lobby|roof ?top|music hall|lounge|sheraton|marriott|hilton|westin|hyatt|residence|suites?\b|ballroom|banquet|\bbar\b|tavern|\bpub\b|nightclub|@|financial|insurance|\bllp\b|corporate/i;
+RU.forEach(e => e.ns = NOTSTUDENT.test(e.n));
+const R = {w: {S: 5, R: 3, C: 2}, kind: "all", hk: false, all: false, n: 15};
+const ROWH = 46;
+$("#rKind").innerHTML = [["all", "Anything"], ...KINDS.map(([k, n]) => [k, n])].map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join("");
+function rankRender() {
+  const tw = R.w.S + R.w.R + R.w.C || 1;
+  ["S", "R", "C"].forEach(k => { $("#w" + k).value = R.w[k]; $("#w" + k + "v").textContent = Math.round(R.w[k] / tw * 100) + "%"; });
+  const list = RU.filter(e => (R.kind === "all" || e.kinds.has(R.kind)) && (!R.hk || e.hk) && (R.all || !e.ns));
+  list.forEach(e => { e.pts = {S: e.cS * R.w.S / tw, R: e.cR * R.w.R / tw, C: e.cC * R.w.C / tw}; e.score = e.pts.S + e.pts.R + e.pts.C; });
+  list.sort((a, b) => b.score - a.score || a.walk - b.walk);
+  const top = list.slice(0, R.n), shown = new Set(top.map(e => e.id)), box = $("#rlist");
+  const t = top[0];
+  $("#rTop").innerHTML = t ? `<b>#1 for you: ${esc(t.n)}</b>, a ${t.walk}-minute walk. It passed ${t.nr - t.rf} of ${t.nr} routine inspections, and its inspections were cleaner than ${Math.round(t.cS)}% of places.`
+    : "No ranked places match. Try another food type.";
+  // keyed rows: existing rows slide to their new position instead of being redrawn
+  [...box.children].forEach(r => { if (!shown.has(r.dataset.id)) r.remove(); });
+  top.forEach((e, i) => {
+    let r = box.querySelector(`[data-id="${CSS.escape(e.id)}"]`);
+    if (!r) {
+      r = document.createElement("button"); r.className = "rrank"; r.dataset.id = e.id; r.setAttribute("role", "listitem");
+      r.style.transform = `translateY(${(i + .4) * ROWH}px)`; r.style.opacity = 0;
+      r.innerHTML = `<span class="pos"></span><span class="gr sm g${e.g}">${GR[e.g]}</span><span class="nm"><b>${esc(e.n)}${tags(e)}</b><small>${e.kind ? esc(e.kind) + " · " : ""}${e.walk} min walk</small></span>
+        <span class="track">${COMP.map(([k]) => `<span data-k="${k}" style="background:var(--c${k});width:0"></span>`).join("")}</span><span class="sc"></span>`;
+      box.appendChild(r); r.offsetWidth;
+    }
+    r.classList.toggle("top", i < 3);
+    r.style.transform = `translateY(${i * ROWH}px)`; r.style.opacity = 1;
+    r.querySelector(".pos").textContent = i + 1;
+    r.querySelector(".sc").textContent = Math.round(e.score);
+    r.querySelectorAll(".track span").forEach(s => s.style.width = e.pts[s.dataset.k] + "%");
+    r.setAttribute("aria-label", `${i + 1}. ${e.n}, score ${Math.round(e.score)}: clean inspections ${Math.round(e.pts.S)} points, passes reliably ${Math.round(e.pts.R)}, close to campus ${Math.round(e.pts.C)}`);
+  });
+  box.style.height = top.length * ROWH + "px";
+  $("#rMore").hidden = list.length <= 15;
+  $("#rMore").textContent = R.n > 15 ? "Show top 15" : `Show top ${Math.min(30, list.length)}`;
+}
+const rTip = e => { const tw = R.w.S + R.w.R + R.w.C || 1;
+  return `<b>${esc(e.n)}</b> · score ${Math.round(e.score)}<br>` + [
+    ["Clean inspections", e.cS, `cleaner than ${Math.round(e.cS)}% of places`, R.w.S],
+    ["Passes reliably", e.cR, `passed ${e.nr - e.rf} of ${e.nr}${e.nc + e.nh ? `, ${e.nc + e.nh} closure/hearing` : ""}`, R.w.R],
+    ["Close to campus", e.cC, `${e.walk} min walk`, R.w.C]].map(([l, v, d, w]) => `${l}: ${Math.round(v)}/100 × ${Math.round(w / tw * 100)}% = <b>${Math.round(v * w / tw)}</b> pts <span style="opacity:.75">(${d})</span>`).join("<br>"); };
+$("#rlist").addEventListener("mousemove", ev => { const r = ev.target.closest(".rrank"); if (!r) return hideTip(); const e = byId.get(r.dataset.id); if (e) showTip(ev, rTip(e)); });
+$("#rlist").addEventListener("mouseleave", hideTip);
+$("#rlist").addEventListener("click", ev => { const r = ev.target.closest(".rrank"); if (!r) return; openSpot(r.dataset.id); $(".finder").scrollIntoView({behavior: "smooth"}); });
+["S", "R", "C"].forEach(k => $("#w" + k).addEventListener("input", ev => { R.w[k] = +ev.target.value; rankRender(); }));
+$("#rPresets").addEventListener("click", ev => { const b = ev.target.closest("button"); if (!b) return; [R.w.S, R.w.R, R.w.C] = b.dataset.w.split(",").map(Number); rankRender(); });
+$("#rKind").addEventListener("change", ev => { R.kind = ev.target.value; rankRender(); });
+$("#rHk").addEventListener("change", ev => { R.hk = ev.target.checked; rankRender(); });
+$("#rAll").addEventListener("change", ev => { R.all = ev.target.checked; rankRender(); });
+$("#rMore").addEventListener("click", () => { R.n = R.n > 15 ? 15 : 30; rankRender(); });
+rankRender();
 
 /* ---------- about: trend ---------- */
 (function trend(box, data) {

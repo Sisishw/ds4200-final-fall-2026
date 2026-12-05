@@ -10,6 +10,7 @@ DS 4200 final project, Fall 2026. Team: Shuhan (Sisi) Wang, Udhaya Bhuvanesh, Co
 
 - **Find a spot**: filter by walking time, grade, craving (including a Healthy option) and Husky Card, then browse the map and list. Click a place to see every inspection and what the inspector wrote.
 - **Is it worth the walk?**: a brushable walking-time histogram, stacked by grade, linked to a summary, best bets, a grade-by-food-type chart and a "what inspectors cite" chart. Clicking a food type or a problem filters the other views. "Show these on the map" sends the selection to the finder.
+- **So which place is best overall?**: a weighted ranking (score out of 100) with sliders for clean inspections (percentile of violations per routine visit, Priority counted 5×, Priority Foundation 3×), passing reliably (routine pass rate, minus 25 per closure or hearing) and closeness. Stacked bars show where each place's points come from, and rows slide to their new rank when the weights change. Only A/B places with 3+ routine inspections are ranked; hotels, bars and office cafés are hidden unless the user includes them.
 - **About the project**: team, who it's for, how the grade is defined, the data, the method and its limits.
 
 **Grades:**
