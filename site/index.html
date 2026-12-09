@@ -222,6 +222,9 @@ footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
 .gradekey div{display:flex;gap:12px;align-items:flex-start}
 .team{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 20px;padding:0;list-style:none}
 .team li{font-size:17px}
+.arow h3.ch{font-family:"Source Sans 3",sans-serif;font-size:15px;font-weight:700;margin:16px 0 4px}
+.cites{padding-left:1.2em;font-size:15px}
+.cites li{margin:.4em 0}
 @media(max-width:960px){.xgrid{grid-template-columns:minmax(0,1fr)}.xgrid>section{border-right:0!important;border-bottom:1px solid var(--line)!important}.xgrid>section:last-child{border-bottom:0!important}}
 @media(max-width:860px){.finder{grid-template-columns:minmax(0,1fr)}#mapel{height:420px;border-right:0;border-bottom:1px solid var(--line)}#panel{height:auto}.pbody{overflow:visible}.arow{grid-template-columns:minmax(0,1fr)}.brand span{display:none}}
 @media(max-width:560px){.stats4{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs a{padding:6px 8px;font-size:14px}}
@@ -329,7 +332,7 @@ footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
       </div>
     </div>
   </section>
-  <footer>Data: City of Boston inspections (Analyze Boston), through <span class="thru"></span>; cuisine and hours from OpenStreetMap; Husky Card vendors from Northeastern Husky Card Services. Grades are our own summary of past inspections, not an official rating, and they don't tell you how a place is doing today.<br>DS 4200 · Fall 2026 · Shuhan (Sisi) Wang, Udhaya Bhuvanesh, Colombe Akpaca, Sahasra Bhrugumalla</footer>
+  <footer>Data: City of Boston inspections (Analyze Boston), through <span class="thru"></span>; cuisine and hours from OpenStreetMap; Husky Card vendors from Northeastern Husky Card Services. Grades are our own summary of past inspections, not an official rating, and they don't tell you how a place is doing today.<br>DS 4200 · Fall 2026 · Shuhan (Sisi) Wang, Udhaya Bhuvanesh, Colombe Akpaca, Sahasra Bhrugumalla · <a href="#about">Credits, sources and use of AI</a></footer>
 </div></main>
 
 <!-- ================= ABOUT ================= -->
@@ -363,7 +366,8 @@ footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
     <li><a href="https://data.boston.gov/dataset/food-establishment-inspections">Food Establishment Inspections</a>, Analyze Boston: one row per violation, through <span class="thru"></span>.</li>
     <li><a href="https://data.boston.gov/dataset/active-food-establishment-licenses">Active Food Establishment Licenses</a>, Analyze Boston: map locations.</li>
     <li><a href="https://www.openstreetmap.org/">OpenStreetMap</a> (ODbL), pulled <span id="osmDate"></span>: cuisine, vegetarian/vegan tags and opening hours for <span id="osmN"></span> of the places, matched by name and location. We use it to sort places into food types more accurately than the business name alone.</li>
-    <li><a href="https://huskycard.northeastern.edu/off-campus-vendors">Husky Card off-campus vendors</a>, Northeastern Husky Card Services, Dec 2026: <span id="hkN"></span> of the vendors matched to an inspected location.</li></ul></div></div>
+    <li><a href="https://huskycard.northeastern.edu/off-campus-vendors">Husky Card off-campus vendors</a>, Northeastern Husky Card Services, Dec 2026: <span id="hkN"></span> of the vendors matched to an inspected location.</li>
+    <li><a href="https://huskycard.northeastern.edu/on-campus-vendors/">Husky Card on-campus vendors</a>, Northeastern Husky Card Services, Dec 2026: the real restaurant names behind city licenses filed under campus buildings.</li></ul></div></div>
   <div class="arow"><h2>What we did</h2><div><ol>
     <li>Grouped violation rows into inspections (license + time).</li>
     <li>Counted only violations marked "Fail". Rows marked "Pass" are old problems found fixed at a follow-up.</li>
@@ -382,7 +386,30 @@ footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
   <div class="arow"><h2>Bigger picture</h2><div>
     <p>Share of inspections failed each year: within 1 mile of campus (<b style="color:var(--gC)">red</b>) vs. all of Boston (<b>black</b>).</p>
     <div class="fig" id="trendA" style="height:230px"></div></div></div>
-  <footer>Map tiles © Esri, © OpenStreetMap contributors.</footer>
+  <div class="arow" id="credits"><h2>Credits and sources</h2><div>
+    <p><b>Team:</b> Shuhan (Sisi) Wang, Udhaya Bhuvanesh, Colombe Akpaca, Sahasra Bhrugumalla. Made for DS 4200 Information Presentation and Visualization, Northeastern University, Fall 2026.</p>
+    <h3 class="ch">Data</h3>
+    <ul class="cites">
+      <li>City of Boston. <a href="https://data.boston.gov/dataset/food-establishment-inspections"><i>Food Establishment Inspections</i></a>. Analyze Boston. Data through <span class="thru"></span>. Open Data Commons <a href="https://opendatacommons.org/licenses/pddl/">Public Domain Dedication and License (PDDL)</a>.</li>
+      <li>City of Boston. <a href="https://data.boston.gov/dataset/active-food-establishment-licenses"><i>Active Food Establishment Licenses</i></a>. Analyze Boston. Open Data Commons PDDL.</li>
+      <li>OpenStreetMap contributors. Restaurant, café and shop data near campus, retrieved <span class="osmDate2"></span> through the <a href="https://overpass-api.de/">Overpass API</a>. © OpenStreetMap contributors, available under the <a href="https://www.openstreetmap.org/copyright">Open Database License (ODbL)</a>.</li>
+      <li>Northeastern University Husky Card Services. <a href="https://huskycard.northeastern.edu/off-campus-vendors"><i>Boston Off-Campus Vendors</i></a> and <a href="https://huskycard.northeastern.edu/on-campus-vendors/"><i>Boston On-Campus Retail Dining and Vendors</i></a>. Accessed December 2026.</li>
+      <li>Commonwealth of Massachusetts. <i>105 CMR 590.000, Minimum Sanitation Standards for Food Establishments</i> (the state food code, which adopts the FDA Food Code). Source of the violation codes and the Priority / Priority Foundation / Core severity levels.</li>
+      <li>City of Boston. <a href="https://www.boston.gov/departments/inspectional-services/mayors-food-court"><i>Mayor's Food Court</i></a>, the city's official inspection lookup.</li>
+    </ul>
+    <h3 class="ch">Software, maps and fonts</h3>
+    <ul class="cites">
+      <li><a href="https://d3js.org/">D3.js</a> 7.9.0, Mike Bostock and contributors (ISC License): charts, brushing and linking.</li>
+      <li><a href="https://leafletjs.com/">Leaflet</a> 1.9.4, Volodymyr Agafonkin and contributors (BSD 2-Clause License): the interactive map.</li>
+      <li>Basemap: <a href="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer">Esri World Light Gray Canvas</a>. Tiles © Esri, HERE, Garmin, © OpenStreetMap contributors.</li>
+      <li><a href="https://pandas.pydata.org/">pandas</a> and <a href="https://numpy.org/">NumPy</a> (BSD 3-Clause License): data cleaning and the build script.</li>
+      <li>Fonts: <a href="https://fonts.google.com/specimen/Source+Serif+4">Source Serif 4</a> and <a href="https://fonts.google.com/specimen/Source+Sans+3">Source Sans 3</a> by Adobe, via Google Fonts (SIL Open Font License).</li>
+      <li>Hosted on <a href="https://pages.github.com/">GitHub Pages</a>.</li>
+    </ul>
+    <h3 class="ch">Use of AI</h3>
+    <p>We used <a href="https://www.anthropic.com/claude">Claude</a> (Anthropic), through <a href="https://claude.com/product/claude-code">Claude Code</a>, as an assistant during the project. It helped us write and debug the data-processing script and the page code, check the data for errors, look up supporting sources, and draft and edit some of the page text. Our team chose the topic, the audience and the questions, made the design and grading decisions, reviewed what Claude produced, tested the site, and asked for fixes where the results were wrong or unclear. All AI-assisted work was checked by the team before it went on the site.</p>
+  </div></div>
+  <footer>Map tiles © Esri, HERE, Garmin, © OpenStreetMap contributors. Data © City of Boston (PDDL) and © OpenStreetMap contributors (ODbL).</footer>
 </div></main>
 
 <div class="tip" id="tip" role="tooltip"></div>
@@ -409,6 +436,7 @@ $$(".thru").forEach(e => e.textContent = fdate(D.meta.through));
 $$(".from").forEach(e => e.textContent = fdate(D.meta.from));
 $("#aRows").textContent = D.meta.rawRows.toLocaleString();
 $("#osmDate").textContent = fdate(D.meta.osmDate);
+$$(".osmDate2").forEach(e => e.textContent = fdate(D.meta.osmDate));
 
 /* ---------- data prep ---------- */
 D.keys.forEach(k => k.d = k.d.replace(/^\([A-Z]\)\s*/, ""));

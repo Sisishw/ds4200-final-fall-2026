@@ -63,3 +63,9 @@ To host it, publish the `site/` folder with any static host, such as GitHub Page
 ## Data source
 
 City of Boston, [Food Establishment Inspections](https://data.boston.gov/dataset/food-establishment-inspections) and [Active Food Establishment Licenses](https://data.boston.gov/dataset/active-food-establishment-licenses), Analyze Boston (ODC PDDL, public domain). Cuisine and hours © OpenStreetMap contributors (ODbL). Husky Card vendors: Northeastern Husky Card Services. Map tiles © Esri and OpenStreetMap contributors.
+
+Libraries: D3.js 7.9.0 (ISC), Leaflet 1.9.4 (BSD-2-Clause), pandas and NumPy (BSD-3-Clause). Fonts: Source Serif 4 and Source Sans 3 by Adobe via Google Fonts (SIL OFL). Hosted on GitHub Pages.
+
+## Use of AI
+
+We used Claude (Anthropic), through Claude Code, as an assistant: it helped write and debug `build_data.py` and `site/index.html`, check the data for errors, look up supporting sources, and draft and edit some page text. The team chose the topic, audience and questions, made the design and grading decisions, reviewed the AI-assisted work, tested the site, and requested fixes. The full credits are on the site's About page.
