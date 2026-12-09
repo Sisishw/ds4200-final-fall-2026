@@ -2,7 +2,7 @@
 
 An interactive map that grades every place to eat within a 30-minute walk of Northeastern, using three years of City of Boston health inspections.
 
-DS 4200 final project, Fall 2026. Team: Shuhan (Sisi) Wang, Udhaya Bhuvanesh, Colombe Akpaca, Sahasra Bhrugumalla.
+DS 4200 final project, Fall 2026. Team: Shuhan (Sisi) Wang, Udhaya Bhuvanesh, Colombe Akpaca, Sahasra Bhrugumalla. Community partner: Food Allergy Club at Northeastern (student organization).
 
 **View it:** open `site/index.html` in a browser. It needs no server and no build step.
 
