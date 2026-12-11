@@ -11,7 +11,7 @@
 <style>
 :root{color-scheme:light;
   --paper:#fbfaf7;--card:#fff;--ink:#222;--ink2:#666;--rule:#e2dfd8;--line:#c9c5bc;--fade:#dcd8cf;--tan:#c9bfa9;
-  --gA:#2e7d4f;--gB:#d9a21b;--gC:#c0392b;--blue:#1f4e9c;--hl:#fff3c4;
+  --gA:#1f6fb4;--gB:#e8a317;--gC:#a8213a;  /* A/B/C: color-blind safe on every pair (no red-green) */--blue:#1f4e9c;--hl:#fff3c4;
   --serif:"Source Serif 4",Georgia,serif}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
@@ -63,7 +63,7 @@ input[type=search]{font:inherit;font-size:15px;border:1px solid var(--line);bord
 .g0{background:var(--gA)}.g1{background:var(--gB);color:#222}.g2{background:var(--gC)}
 .tag{display:inline-block;font-size:12px;padding:0 6px;border-radius:3px;border:1px solid var(--line);color:var(--ink2);margin-left:6px;vertical-align:1px;font-weight:400}
 .tag.hk{border-color:#b9c7e3;color:var(--blue);background:#f1f5fc}
-.tag.veg{border-color:#bcd9c5;color:var(--gA);background:#f1f8f3}
+.tag.veg{border-color:#bcd9c5;color:#2e6b3f;background:#f1f8f3}
 
 /* finder */
 .finder{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
@@ -152,6 +152,7 @@ svg text{font-family:"Source Sans 3",sans-serif;font-size:12px;fill:var(--ink2)}
 .split .row{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;align-items:center}
 .split .bar{display:flex;height:16px;border-radius:3px;overflow:hidden;background:var(--rule)}
 .split .bar span{display:block;height:100%}
+.split .bar,.crow .bar{gap:2px}
 .bets{display:grid}
 .bet{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;border-top:1px solid var(--rule);padding:7px 2px;cursor:pointer}
 .bet:hover{background:#f6f4ee}
@@ -380,6 +381,7 @@ footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
     <li>Kept places with an active license and an inspection since <span class="from"></span>. Checked every name by hand and kept only places the public can walk into and eat. We left out private clubs, office and hospital cafeterias, hotel kitchens and room service, other universities' dining halls, ticketed venues (Fenway Park, MGM Music Hall, museums, theaters), nightclubs and delivery-only kitchens: 248 licenses in all. Every decision is listed in data/place_review.csv.</li>
     <li>Where the city lists a building instead of the restaurant, for example "Northeastern University-Snell Library", we show the real name (Equator Coffees), using Northeastern's own vendor list. The city's name still appears on each place's page.</li>
     <li>Walking time is straight-line distance from Centennial Common at 20 minutes per mile, so real routes take a bit longer.</li>
+    <li>Chose colors that people with color blindness can tell apart: blue for A, amber for B and crimson for C, with no red-green pair. We checked every pair in simulated red-green and blue-yellow color blindness. Color is never the only cue: grades always show their letter, places with a C or a failed latest inspection get a dark outline on the map, and inspection results carry a ✓ or ✕.</li>
     <li>Built with Python (pandas) for the data, D3 for the charts, brushing and linking, and Leaflet for the map.</li></ol></div></div>
   <div class="arow"><h2>What it can't tell you</h2><div><ul>
     <li>Prices, menus, nutrition or taste. None of our sources include them. "Healthy" here means places tagged as salads, bowls, juice, poke, vegetarian or vegan.</li>
@@ -388,7 +390,7 @@ footer{padding:26px 0 40px;font-size:13px;color:var(--ink2)}
     <li>Places with problems get inspected more often, so their counts add up faster.</li>
     <li>OpenStreetMap is edited by volunteers. Hours and cuisine can be missing or out of date.</li></ul></div></div>
   <div class="arow"><h2>Bigger picture</h2><div>
-    <p>Share of inspections failed each year: within 1 mile of campus (<b style="color:var(--gC)">red</b>) vs. all of Boston (<b>black</b>).</p>
+    <p>Share of inspections failed each year: within 1 mile of campus (<b style="color:var(--gC)">red line</b>) vs. all of Boston (<b>black line</b>). Each line is labeled at its end.</p>
     <div class="fig" id="trendA" style="height:230px"></div></div></div>
   <div class="arow" id="credits"><h2>Credits and sources</h2><div>
     <p><b>Team:</b> Shuhan (Sisi) Wang, Udhaya Bhuvanesh, Colombe Akpaca, Sahasra Bhrugumalla.</p>
@@ -434,6 +436,7 @@ const css = v => { probe.style.color = `var(${v})`; return getComputedStyle(prob
 const GR = ["A", "B", "C"], GV = ["var(--gA)", "var(--gB)", "var(--gC)"];
 const OUT = {P: "Passed", F: "Failed", C: "Closed", H: "Hearing", O: "Other"};
 const OUTC = {P: "var(--gA)", F: "var(--gC)", C: "var(--gC)", H: "var(--gC)", O: "var(--ink2)"};
+const OUTI = {P: "✓", F: "✕", C: "✕", H: "!", O: "–"};  // symbol so pass/fail is never color-only
 const SEVN = ["", "Minor", "Critical", "Food-poisoning risk"];
 const tip = $("#tip");
 const showTip = (ev, h) => { tip.innerHTML = h; tip.style.opacity = 1; tip.style.left = Math.min(ev.clientX + 14, innerWidth - tip.offsetWidth - 8) + "px"; tip.style.top = Math.min(ev.clientY + 14, innerHeight - tip.offsetHeight - 8) + "px"; };
@@ -540,15 +543,16 @@ const dotCol = e => F.color === "latest" ? LATEST_C[latestLv(e)] : GC[e.g];
 function legend() {
   $$("#colorSeg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.c === F.color));
   $("#legRows").innerHTML = F.color === "latest"
-    ? `<div><span class="dot" style="background:${LATEST_C[0]}"></span>Passed its latest inspection</div><div><span class="dot" style="background:${LATEST_C[2]}"></span>Failed or closed at its latest inspection</div><div><span class="dot" style="background:${LATEST_C[1]}"></span>No pass/fail result yet</div><span class="lnote">One visit only. A place can pass today and still have a poor record.</span>`
-    : `<div><span class="gr sm g0">A</span>Clean record</div><div><span class="gr sm g1">B</span>Some problems</div><div><span class="gr sm g2">C</span>Serious or repeated problems</div><span class="lnote">Based on all inspections in 3 years, not only the latest one.</span>`;
+    ? `<div><span class="dot" style="background:${LATEST_C[0]}"></span>Passed its latest inspection</div><div><span class="dot" style="background:${LATEST_C[2]};border-color:${ink};box-shadow:none"></span>Failed or closed at its latest inspection (dark outline)</div><div><span class="dot" style="background:${LATEST_C[1]}"></span>No pass/fail result yet</div><span class="lnote">One visit only. A place can pass today and still have a poor record.</span>`
+    : `<div><span class="gr sm g0">A</span>Clean record</div><div><span class="gr sm g1">B</span>Some problems</div><div><span class="gr sm g2">C</span>Serious or repeated problems (dark outline)</div><span class="lnote">Based on all inspections in 3 years, not only the latest one.</span>`;
 }
 let lastColor = "";
 function mapUpdate() {
   const recolor = F.color !== lastColor; lastColor = F.color;
   markers.forEach((m, id) => {
     const on = C.baseSet.has(id);
-    if (recolor) m.setStyle({fillColor: dotCol(byId.get(id))});
+    // Worst level also gets a dark outline, so it stands out without relying on color.
+    if (recolor) { const e = byId.get(id), bad = dotLv(e) === 2; m.setStyle({fillColor: dotCol(e), color: bad ? ink : card, weight: bad ? 1.8 : 1}); }
     if (!on) { layer.removeLayer(m); return; }
     if (!layer.hasLayer(m)) layer.addLayer(m);
   });
@@ -562,7 +566,7 @@ function mapUpdate() {
     if (F.q && C.base.length) map.fitBounds(Lf.latLngBounds(C.base.map(e => [e.la, e.lo])).pad(.2), {maxZoom: 16});
     else if (!F.q) map.fitBounds(ring.getBounds(), {padding: [8, 8]}); }
 }
-const tipHtml = e => `<b>${esc(e.n)}</b>${e.sub ? `<br><span style="opacity:.8">${esc(e.sub)}</span>` : ""}<br>3-year grade ${GR[e.g]}: ${esc(e.why)}<br>Latest inspection (${fdate(e.last.d)}): <b>${OUT[e.last.o].toLowerCase()}</b><br>${e.walk} min walk${e.top >= 0 ? `<br>Cited most for: ${esc(SHORT[TH[e.top]].toLowerCase())}` : ""}`;
+const tipHtml = e => `<b>${esc(e.n)}</b>${e.sub ? `<br><span style="opacity:.8">${esc(e.sub)}</span>` : ""}<br>3-year grade ${GR[e.g]}: ${esc(e.why)}<br>Latest inspection (${fdate(e.last.d)}): <b>${OUTI[e.last.o]} ${OUT[e.last.o].toLowerCase()}</b><br>${e.walk} min walk${e.top >= 0 ? `<br>Cited most for: ${esc(SHORT[TH[e.top]].toLowerCase())}` : ""}`;
 
 function setHover(id) {
   const e = id && byId.get(id);
@@ -595,7 +599,7 @@ function panel() {
     <div class="pbody">${rows.length ? rows.map(e => `<button class="spot" data-id="${esc(e.id)}">
       <span class="gr g${e.g}">${GR[e.g]}</span>
       <span><b>${esc(e.n)}${tags(e)}</b><span class="m">${e.sub ? esc(e.sub) + " · " : e.kind ? esc(e.kind) + " · " : ""}${e.walk} min walk · ${esc(e.a)}</span>
-        <span class="m">Latest inspection ${fdate(e.last.d)}: <span style="color:${OUTC[e.last.o]};font-weight:600">${OUT[e.last.o].toLowerCase()}</span> · ${esc(e.why)}</span></span>
+        <span class="m">Latest inspection ${fdate(e.last.d)}: <b style="color:var(--ink)"><span style="color:${OUTC[e.last.o]}">${OUTI[e.last.o]}</span> ${OUT[e.last.o].toLowerCase()}</b> · ${esc(e.why)}</span></span>
       <span class="side num"><b>${e.vr.toFixed(1)}</b><br>violations per<br>routine visit</span></button>`).join("")
       : `<p class="none">Nothing matches. Try a longer walk, another craving, or remove a filter.</p>`}</div>
     <div class="pager"><span class="num">${n ? `${L.page * L.per + 1}–${Math.min(n, (L.page + 1) * L.per)} of ${n}` : "0"}</span>
@@ -632,7 +636,7 @@ function openSpot(id) {
         <div class="key"><span><i style="background:var(--gC)"></i>Food-poisoning risk</span><span><i style="background:var(--gB)"></i>Critical</span><span><i style="background:var(--tan)"></i>Minor</span><span><i style="background:var(--gA);border-radius:50%;width:8px;height:8px"></i>Nothing cited</span></div></div>
       ${[...e.h].reverse().map((v, i) => { const tot = v.s[0] + v.s[1] + v.s[2];
         const items = (v.v || []).map(x => { const k = D.keys[x[0]]; return `<li><span class="sev" style="background:${["", "var(--tan)", "var(--gB)", "var(--gC)"][k.s]}"></span>${esc(k.d)} <span class="muted">(${SEVN[k.s]})</span>${x[1] ? `<q>${esc(x[1])}</q>` : ""}</li>`; }).join("");
-        return `<details class="visit"${i === 0 ? " open" : ""}><summary><b>${fdate(v.d)}</b><span class="res" style="color:${OUTC[v.o]}">${OUT[v.o]}</span><span class="muted">${v.r ? "routine" : v.o === "O" ? "paperwork" : "follow-up"} · ${tot ? tot + " violation" + (tot > 1 ? "s" : "") : "nothing cited"}</span></summary>${items ? `<ul>${items}</ul>` : ""}</details>`; }).join("")}
+        return `<details class="visit"${i === 0 ? " open" : ""}><summary><b>${fdate(v.d)}</b><span class="res" style="border-color:${OUTC[v.o]}"><span style="color:${OUTC[v.o]}">${OUTI[v.o]}</span> ${OUT[v.o]}</span><span class="muted">${v.r ? "routine" : v.o === "O" ? "paperwork" : "follow-up"} · ${tot ? tot + " violation" + (tot > 1 ? "s" : "") : "nothing cited"}</span></summary>${items ? `<ul>${items}</ul>` : ""}</details>`; }).join("")}
     </div>`;
   drawVisits(e);
 }
@@ -722,7 +726,7 @@ function histUpdate() {
     .attr("y", d => y(d.all)).attr("height", d => y(0) - y(d.all)).attr("fill", "var(--fade)").attr("opacity", filt ? 1 : 0);
   const segs = rows.flatMap(d => { let c = 0; return d.s.map((n, g) => { const s = {b: d.b, g, y0: c, y1: c + n}; c += n; return s; }); });
   H.bars.selectAll("rect").data(segs).join("rect").attr("x", d => x(d.b) - bw / 2).attr("width", bw)
-    .attr("y", d => y(d.y1)).attr("height", d => y(d.y0) - y(d.y1)).attr("fill", d => GV[d.g])
+    .attr("y", d => y(d.y1)).attr("height", d => y(d.y0) - y(d.y1)).attr("fill", d => GV[d.g]).attr("stroke", "#fff").attr("stroke-width", 1)
     .attr("opacity", d => !X.r || inR({walk: d.b}) ? 1 : .25);
   $("#ghostKey").hidden = !filt;
 }
@@ -735,9 +739,9 @@ function xRender(full = true) {
     X.reason != null ? `where ${SHORT[TH[X.reason]].toLowerCase()} was cited` : ""].filter(Boolean).join(" ");
   $("#sumT").textContent = X.r || X.kind || X.reason != null ? "Your selection" : "Everything within 30 minutes";
   const narrowed = X.r || X.kind || X.reason != null;
-  $("#sumBig").innerHTML = n ? `<b>${n}</b> ${esc(what)} ${rangeTxt()}. <b style="color:var(--gA)">${pct(s[0] / n)}</b> have a clean record${narrowed ? `, compared with ${pct(sAll[0] / XU.length)} of all places within 30 min` : ""}.`
+  $("#sumBig").innerHTML = n ? `<b>${n}</b> ${esc(what)} ${rangeTxt()}. <b>${pct(s[0] / n)}</b> have a clean record (A)${narrowed ? `, compared with ${pct(sAll[0] / XU.length)} of all places within 30 min` : ""}.`
     : `No ${esc(what)} ${rangeTxt()}. Try a wider range.`;
-  const bar = (lab, sh, tot) => `<div class="row"><span>${lab}</span><div class="bar" title="${sh[0]} A, ${sh[1]} B, ${sh[2]} C">${sh.map((v, g) => `<span style="width:${tot ? v / tot * 100 : 0}%;background:${GV[g]}"></span>`).join("")}</div></div>`;
+  const bar = (lab, sh, tot) => `<div class="row"><span>${lab}</span><div class="bar" title="${sh[0]} A, ${sh[1]} B, ${sh[2]} C">${sh.map((v, g) => v ? `<span style="width:${v / tot * 100}%;background:${GV[g]}"></span>` : "").join("")}</div></div>`;
   $("#split").innerHTML = bar("Your selection", s, n) + bar("All places", sAll, XU.length) +
     `<div class="key" style="margin:0"><span><i class="g0"></i>A ${s[0]}</span><span><i class="g1"></i>B ${s[1]}</span><span><i class="g2"></i>C ${s[2]}</span></div>`;
   // Places with a known food type first, so hotel pools and staff kitchens don't crowd out restaurants.
@@ -758,7 +762,7 @@ function crave(inRange) {
     .filter(r => r.l >= 3 || r.k === X.kind).sort((a, b) => b.s[0] / (b.l || 1) - a.s[0] / (a.l || 1));
   $("#crave").innerHTML = `<div class="key"><span><i class="g0"></i>A</span><span><i class="g1"></i>B</span><span><i class="g2"></i>C</span><span>Sorted by share of A. Number = places.</span></div>` +
     (rows.length ? rows.map(r => `<button class="crow" data-k="${r.k}" aria-pressed="${X.kind === r.k}"><span>${esc(r.n)}</span>
-      <span class="bar">${r.s.map((v, g) => `<span style="width:${r.l ? v / r.l * 100 : 0}%;background:${GV[g]}" title="${GR[g]}: ${v}"></span>`).join("")}</span><span class="n num">${r.l}</span></button>`).join("")
+      <span class="bar">${r.s.map((v, g) => v ? `<span style="width:${v / r.l * 100}%;background:${GV[g]}" title="${GR[g]}: ${v}"></span>` : "").join("")}</span><span class="n num">${r.l}</span></button>`).join("")
     : `<p class="muted">Too few places in this range.</p>`);
 }
 function reasons(list) {
